@@ -14,13 +14,13 @@ configuration by convention, stateless processes, operable lifecycle,
 contract first, the ecosystem's standard layout, the market framework,
 the language and the store chosen by the problem, many protocols over one
 service, messaging as a contract with the broker proposed, observable by
-default, everything behind a feature flag). `skills/dev/engineering/rules.md` is the index (one line
+default, everything behind a feature flag). `plugins/dev/skills/dev/engineering/rules.md` is the index (one line
 per rule, which group to open); the full rules live in six groups under
-`skills/dev/engineering/rules/` (flow, design, quality, testing, errors,
+`plugins/dev/skills/dev/engineering/rules/` (flow, design, quality, testing, errors,
 architecture). The quality group (LAW 40) adopts the ISO/IEC 25010
 product quality model as the checklist every change answers, with CWE
 entries as the concrete defects to rule out under each characteristic. Those say WHAT; each language leaf
-(`skills/dev/golang/index.md`, ...) says HOW in that language.
+(`plugins/dev/skills/dev/golang/index.md`, ...) says HOW in that language.
 
 LAW 41 makes git follow the project's declared flow. The `engineering/git.md`
 leaf finds it (`"git_flow"` in `.dev-rules.json`, or the repo's own docs);
@@ -54,7 +54,7 @@ writing -- not a passive reference skimmed after the fact.
 
 ## Install
 
-`dev-rules` ships as part of the all-in-one `claude-plugin` -- see the
+`dev-rules` ships in the `dev` plugin (`dev@xgodev`) -- see the
 [repo README](../README.md) for install and update instructions in Claude Code,
 and [`docs/antigravity.md`](antigravity.md) for Google Antigravity. Both harnesses
 share the exact same state machine and sentinels (`.dev-rules/`).

@@ -13,7 +13,7 @@ documented there (`docs/contract.md`, `docs/output-format.md`,
 
 This plugin only **consumes** those images, in two places:
 
-## 1. The `gate.md` skill (`skills/dev/engineering/gate.md`)
+## 1. The `gate.md` skill (`plugins/dev/skills/dev/engineering/gate.md`)
 
 A leaf of the `dev` skill. When you ask to "run the quality gate" / "check
 quality before PR", it:
@@ -30,7 +30,7 @@ quality before PR", it:
    file:line pointers -- and enforces the anti-bypass LAWs (never sets
    `QG_BYPASS_REASON`, never edits code/config to pass, never opens the PR).
 
-## 2. The PR-gate hook (`hooks/quality-gate/pr-gate.sh`)
+## 2. The PR-gate hook (`plugins/dev/hooks/quality-gate/pr-gate.sh`)
 
 A PreToolUse hook that runs before `gh pr create`. `git push` is never gated
 (work-in-progress must stay cheap; CI is the hard gate). It detects all

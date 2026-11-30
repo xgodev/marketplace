@@ -13,7 +13,7 @@ loaded_paths='.mcp.json .claude-plugin skills hooks commands agents'
 shopt -s nullglob
 for market in "$HYGIENE_HOME"/plugins/marketplaces/*; do
   name="$(basename "$market")"
-  for manifest in "$market"/.claude-plugin/plugin.json "$market"/*/.claude-plugin/plugin.json; do
+  for manifest in "$market"/.claude-plugin/plugin.json "$market"/*/.claude-plugin/plugin.json "$market"/plugins/*/.claude-plugin/plugin.json; do
     [ -f "$manifest" ] || continue
     source_dir="$(dirname "$(dirname "$manifest")")"
     plugin="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("name",""))' "$manifest")"

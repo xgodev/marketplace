@@ -1,11 +1,12 @@
 # ux-ui -- the design skill
 
-UI/UX design capability owned by the **`ux-ui` skill**, in the same shape
-as `boost`: the SKILL.md routes to a small index; the heavy content lives
-in leaves and a search engine. The `dev` door cross-references it for
-design done mid-feature.
+UI/UX design capability owned by the **`ux-ui` skill**, shipped as its own
+plugin (`ux-ui@xgodev`), in the same shape as `boost`: the SKILL.md routes to
+a small index; the heavy content lives in leaves and a search engine. The
+`dev` door invokes it by name for design done mid-feature, and tells the user
+to install it when it is missing.
 
-## Structure (`skills/ux-ui/`)
+## Structure (`plugins/ux-ui/skills/ux-ui/`)
 
 - **`index.md`** -- the leaf's own index: one table routes by **catalog**
   (engine flags), another by **methodology** (`references/*.md`).

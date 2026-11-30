@@ -26,7 +26,7 @@ import re
 import sys
 from pathlib import Path
 
-SKILL_DIR = Path(__file__).resolve().parent.parent / "skills" / "dev" / "golang" / "boost"
+SKILL_DIR = Path(__file__).resolve().parent.parent / "plugins" / "dev" / "skills" / "dev" / "golang" / "boost"
 ALLOWLIST = Path(__file__).resolve().parent / "config_roots_allowlist.txt"
 
 # Literal root declarations: `root = "boost.factory.x"`, `cmdRoot = "..."`, etc.

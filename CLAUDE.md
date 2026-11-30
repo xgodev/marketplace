@@ -1,16 +1,23 @@
-# CLAUDE.md -- claude-plugin
+# CLAUDE.md -- xgodev marketplace
 
-This repo is the **all-in-one `claude-plugin`** by `xgodev` AND the single
-`xgodev` marketplace (`.claude-plugin/marketplace.json`, one plugin
-entry, source `./`). Everything that used to live in the retired repos'
-plugin form -- `boost-claude` (`boost` skill), `dev-rules` (skill +
-RED-first hooks), `skill-rules` (skill) -- now lives HERE, as one plugin,
-one version, one install. The **quality gate** was bundled here too but
-moved back out to `xgodev/quality-gate` (per-language Docker images on
-GHCR); this plugin now only CONSUMES those images via the `gate.md` skill
-and the PR-gate hook -- it does not ship the gate. The plugin ships ONLY what is its own: no third-party MCP
-servers (the `playwright` MCP wiring was removed in 1.1.0 -- users who
-want it add it to their own config).
+This repo (`xgodev/marketplace`, formerly `xgodev/claude-plugin`) is the
+**`xgodev` plugin marketplace**: `.claude-plugin/marketplace.json` lists
+independent plugins, each in `plugins/<name>/` (source `./plugins/<name>`),
+each installable on its own in Claude Code (`<name>@xgodev`) and in Google
+Antigravity:
+
+- `dev` -- the `dev` skill door (engineering rules, gate flow, Go/boost,
+  Rust/Slint, Python, Java, git flows), EVERY hook, and the `superpowers`
+  dependency.
+- `ux-ui` -- the design skill (catalog + references).
+- `skill-rules` -- the skill-authoring portability skill.
+
+Design, layout and migration: `docs/marketplace/README.md`. The **quality
+gate** is not here: it lives in `xgodev/quality-gate` (per-language Docker
+images on GHCR); `dev` only CONSUMES those images via the `gate.md` skill
+and the PR-gate hook. The plugins ship ONLY what is their own: no
+third-party MCP servers (users who want one add it to their own config).
+`tools/token-hygiene/` is a repo tool, not a plugin.
 
 These are hard rules, most of them learned the expensive way in the source
 repos. Read them before changing anything.
@@ -21,13 +28,25 @@ repos. Read them before changing anything.
   to code, structure, behavior, or version updates -- in the **same
   commit** -- every doc it affects: `README.md`, `CHANGELOG.md`, this
   `CLAUDE.md`, `docs/**`, per-language `<lang>/README.md`, the skills'
-  `SKILL.md`s, and the `plugin.json` `description` if it no longer matches
+  `SKILL.md`s, and both manifests' `description` if it no longer matches
   reality. A doc that lies is a defect, not a follow-up.
-- **3-file version discipline.** A version change moves together, same
-  commit: `.claude-plugin/plugin.json` `version`, the README `- Version:`
-  line, and a `CHANGELOG.md` entry. ONE version for the whole bundle: any
-  content change anywhere (a skill, a gate, a hook) bumps the single
-  plugin version, or auto-update will not pick it up.
+- **One version for the whole marketplace.** A version change moves
+  together, same commit: `version` in EVERY plugin's two manifests
+  (`plugins/<name>/.claude-plugin/plugin.json` and
+  `plugins/<name>/.antigravity-plugin/plugin.json`), the README
+  `- Version:` line, and a `CHANGELOG.md` entry. Any content change
+  anywhere (a skill, a hook, a script) bumps it, or auto-update will not
+  pick it up. `scripts/check_manifests.sh` (CI) fails on any drift.
+- **Two manifests per plugin, kept in sync.** `name` (= the folder name),
+  `version` and `description` are identical in the Claude and the
+  Antigravity manifest; every plugin is listed in `marketplace.json` with
+  source `./plugins/<name>` and every entry has a folder.
+  `scripts/check_manifests.sh` enforces all of it -- run it before commit.
+- **A plugin never reaches into another plugin's folder.** Claude Code
+  caches each plugin on its own, so a relative path to a sibling plugin
+  (`../ux-ui/index.md`) does not resolve. A cross-plugin pointer names the
+  skill (`invoke the ux-ui skill`) and says what to do when it is not
+  installed (2.0.0: the dev door's UI row).
 - **Every change that impacts the plugin ships released.** The bump
   (patch for docs/fixes, minor for new rules/features) goes out in the
   same push as the content -- never park content under `[Unreleased]`
@@ -49,19 +68,21 @@ repos. Read them before changing anything.
 - **Never guess Claude Code plugin specifics.** Verify against
   https://code.claude.com/docs (plugins / plugin-marketplaces /
   plugin-dependencies / hooks) before asserting.
-- **Names are contract.** The plugin name `claude-plugin` and the
-  marketplace name `xgodev` do not change without a documented
-  migration (README + CHANGELOG + a `renames` map in `marketplace.json`).
-  The pre-1.0.0 names (`golang-boost`, `quality-gate`, `dev-rules`,
-  `skill-rules`) were mapped to `claude-plugin` via `renames` until
-  1.17.0, when the map was dropped by owner decision -- installs still
-  pinned to one of those names are orphaned and must reinstall
-  `claude-plugin@xgodev` by hand. Do not re-add the map expecting it to
-  rescue them retroactively; if a future rename happens, ship the
-  `renames` entry in the SAME release as the rename.
-- **Single plugin, single manifest.** Do NOT reintroduce per-area
-  `plugin.json`s, per-area marketplaces, or `dependencies` between the
-  bundled areas. Everything ships together. EXTERNAL dependencies are
+- **Names are contract.** The plugin names (`dev`, `ux-ui`,
+  `skill-rules`) and the marketplace name `xgodev` do not change without a
+  documented migration (README + CHANGELOG + a `renames` map in
+  `marketplace.json`). A rename maps one name to ONE name (or null), so it
+  cannot split a plugin: 2.0.0 shipped `"renames": {"claude-plugin": "dev"}`
+  and documented the hand install of `ux-ui` and `skill-rules`. Keep that
+  entry. The pre-1.0.0 names (`golang-boost`, `quality-gate`, `dev-rules`,
+  `skill-rules` as a plugin) were dropped from `renames` in 1.17.0 by owner
+  decision -- installs still pinned to one of those are orphaned. If a
+  future rename happens, ship the `renames` entry in the SAME release.
+- **One marketplace, one plugin per folder.** A new plugin is a new
+  `plugins/<name>/` with both manifests and a `marketplace.json` entry, in
+  the same commit. No second marketplace in this repo. Today no xgodev
+  plugin depends on another (the dev door names the `ux-ui` skill and asks
+  for its install when missing). EXTERNAL dependencies are
   allowed, ALWAYS as a cross-marketplace dependency
   (`{"name": X, "marketplace": Y}` in `plugin.json` + `Y` listed in
   `allowCrossMarketplaceDependenciesOn`) -- NEVER by re-listing the
@@ -69,7 +90,7 @@ repos. Read them before changing anything.
   users who already have the upstream install (superpowers 1.1.1
   incident). Two consequences to respect:
   (1) **A dependency from a marketplace the user has not added leaves
-  `claude-plugin` DISABLED** until they run
+  the depending plugin DISABLED** until they run
   `claude plugin marketplace add <owner/repo>` -- so every non-official
   marketplace we depend on MUST be named, with that exact command, in
   the README install section.
@@ -79,36 +100,37 @@ repos. Read them before changing anything.
   bare (tracking the upstream marketplace's latest).
   ALWAYS smoke-test an install from a temp project before pushing a
   dependency change: a dependency with an invalid upstream manifest fails
-  the WHOLE claude-plugin install. Today the only external dependency is
+  the WHOLE plugin install. Today the only external dependency is
   `superpowers` (`claude-plugins-official`, bare -- no version
-  constraint); design content ships in the bundled `ux-ui` skill.
-- **Hooks live in `hooks/hooks.json` ONLY (auto-discovered).** Never also
-  declare `"hooks"` in `plugin.json` -- the manifest key is only for
-  ADDITIONAL non-standard files, and double registration breaks the whole
-  plugin ("Duplicate hooks file detected", quality-gate 0.3.1 incident).
-  `hooks/hooks.json` is the MERGE of the QG PR-gate hook and the
-  dev-rules hooks; when editing, keep all entries and run
-  `hooks/test/hooks_json_test.sh`. The registry stays at
-  `hooks/hooks.json`; the SCRIPTS are grouped by area
-  (`hooks/quality-gate/`, `hooks/dev-rules/` with its `lib/`), and
-  `hooks/test/` covers all of them.
-- **Editing/authoring ANY file under `skills/` is gated** on the writing-skills
+  constraint), declared by `dev` only. Antigravity manifests declare no
+  `dependencies` (Antigravity does not install them).
+- **Hooks live in `plugins/dev/hooks/hooks.json` ONLY (auto-discovered).**
+  Only `dev` ships hooks. Never also declare `"hooks"` in `plugin.json` --
+  the manifest key is only for ADDITIONAL non-standard files, and double
+  registration breaks the whole plugin ("Duplicate hooks file detected",
+  quality-gate 0.3.1 incident). `plugins/dev/hooks/hooks.json` is the MERGE
+  of the QG PR-gate hook and the dev-rules hooks; when editing, keep all
+  entries and run `plugins/dev/hooks/test/hooks_json_test.sh`. The SCRIPTS
+  are grouped by area (`hooks/quality-gate/`, `hooks/dev-rules/` with its
+  `lib/`) under `plugins/dev/`, and `plugins/dev/hooks/test/` covers all of
+  them.
+- **Editing/authoring ANY file under `plugins/*/skills/` is gated** on the writing-skills
   workflow (subagent baseline BEFORE writing) -- leaves (`rules.md`,
   `index.md`, references) included, not just `SKILL.md` (1.12.0 loophole). The `skill-rules` skill in
   this very repo defines the portability law every skill here must obey
   (no `/Users/<name>`, no absolute paths to other repos, no pinned
-  versions) -- run its pre-publish grep against `skills/` before commit.
+  versions) -- run its pre-publish grep against `plugins/*/skills/` before commit.
 
 ## Area rules
 
-### boost docs (`skills/dev/golang/boost/`)
+### boost docs (`plugins/dev/skills/dev/golang/boost/`)
 
 - Skills cite boost as a Go import path (`github.com/xgodev/boost/...`),
   never as a file path of this repo.
 - Sync with `xgodev/boost` is manual and mandatory: a component change
   there requires updating the matching
-  `skills/dev/golang/boost/references/<group>/<name>.md` here (+ index line in
-  `skills/dev/golang/boost/index.md` for a new component), with a version bump.
+  `plugins/dev/skills/dev/golang/boost/references/<group>/<name>.md` here (+ index line in
+  `plugins/dev/skills/dev/golang/boost/index.md` for a new component), with a version bump.
 - Run `python3 scripts/verify_references.py` after editing any reference
   file -- every `references/*.md` pointer must resolve.
 - **Run `BOOST_SRC=<boost checkout> python3 scripts/verify_config_roots.py`
@@ -127,7 +149,7 @@ repos. Read them before changing anything.
   constructor that no longer exists. When editing a leaf, cite the source
   file:line you checked in the commit message.
 
-### Quality Gate (`skills/dev/engineering/gate.md`, `hooks/quality-gate/`)
+### Quality Gate (`plugins/dev/skills/dev/engineering/gate.md`, `plugins/dev/hooks/quality-gate/`)
 
 - **The gate itself is NO LONGER in this repo.** It lives in
   `xgodev/quality-gate` and ships as per-language Docker images on GHCR
@@ -152,8 +174,8 @@ repos. Read them before changing anything.
   -- never squat a key there (an unknown key trips exit 2). The opt-out is NOT
   a bypass: no `QG_BYPASS_REASON`, no audit log, no code/test/ruleset touched.
   Fail-safe: anything but a literal `false` leaves the gate ON. Both the hook
-  and the `gate.md` skill read it; keep them and `hooks/test/pr_gate_test.sh`
-  in lockstep.
+  and the `gate.md` skill read it; keep them and
+  `plugins/dev/hooks/test/pr_gate_test.sh` in lockstep.
 - **Default tag `latest`, refreshed each run via `--pull=always`; set `QG_TAG` to a fixed version for reproducibility, or override the whole ref with `QG_IMAGE`**
   (local gate development). The skill/hook read the gate's JSON contract and
   exit codes only -- the contract's source of truth is
@@ -163,34 +185,42 @@ repos. Read them before changing anything.
   here. That repo is maintained by a different agent -- from this repo we only
   file issues there, never edit its code.
 
-### Google Antigravity adapter (`hooks.json`, `hooks/antigravity-adapter.sh`, `scripts/install-antigravity.sh`)
+### Google Antigravity (`plugins/*/.antigravity-plugin/`, `plugins/dev/hooks.json`, `plugins/dev/hooks/antigravity-adapter.sh`, `scripts/install-antigravity.sh`)
 
-- **The adapter is a translator, not a second registry.** `hooks/antigravity-adapter.sh`
-  reads `hooks/hooks.json` at runtime, maps Antigravity tool names (`run_command`,
+- **Every plugin is also an Antigravity plugin** through its
+  `.antigravity-plugin/plugin.json` (kept in sync with the Claude manifest
+  -- see the hard rules). There is no Gemini CLI extension manifest: the
+  Gemini CLI loads one extension per repository, so `agy` is the target.
+- **The adapter is a translator, not a second registry.** `plugins/dev/hooks/antigravity-adapter.sh`
+  reads `plugins/dev/hooks/hooks.json` at runtime, maps Antigravity tool names (`run_command`,
   `read_file`, `edit_file`, `write_file`, `grep_search`, `find_by_name`) to Claude
   tool names (`Bash`, `Read`, `Edit`, `Write`, `Grep`, `Glob`), and executes the
-  same commands. A new hook is added ONLY to `hooks/hooks.json`; hardcoding hook
-  rules in `hooks.json` or `antigravity-adapter.sh` is a defect.
-- **Root `hooks.json` and `.antigravity-plugin/plugin.json`** enable native
-  Antigravity discovery. `hooks.json` routes events through `antigravity-adapter.sh`.
-- **Test it with `hooks/test/antigravity_adapter_test.sh` and `hooks/test/hooks_json_test.sh`**
-  after touching the adapter, root hooks, or the installer. Both are included in
-  `hooks/test/*.sh`.
-- **Install is `scripts/install-antigravity.sh`**: global by default, or
-  `--project <dir>` to link into `<dir>/.agents/plugins/claude-plugin`.
+  same commands. A new hook is added ONLY to `plugins/dev/hooks/hooks.json`; hardcoding hook
+  rules in `plugins/dev/hooks.json` or `antigravity-adapter.sh` is a defect.
+- **`plugins/dev/hooks.json`** (the plugin root, not `hooks/`) registers
+  Antigravity lifecycle events and routes them through `antigravity-adapter.sh`.
+- **Test it with `plugins/dev/hooks/test/antigravity_adapter_test.sh` and
+  `plugins/dev/hooks/test/hooks_json_test.sh`** after touching the adapter or
+  the Antigravity hooks; `scripts/test/install_antigravity_test.sh` after
+  touching the installer.
+- **Install is `scripts/install-antigravity.sh [--project <dir>] [plugin ...]`**
+  (a repo script, not part of any plugin): one symlink per plugin,
+  `~/.gemini/config/plugins/<plugin>` by default or
+  `<dir>/.agents/plugins/<plugin>`; no plugin named = every plugin. It removes
+  the pre-2.0.0 all-in-one `claude-plugin` link to the same clone.
 - Keep `docs/antigravity.md`, the README Antigravity section, and the installer
   in lockstep when behavior changes.
 
-### dev-rules (`skills/dev/engineering/rules.md` + `rules/`, `hooks/dev-rules/`)
+### dev-rules (`plugins/dev/skills/dev/engineering/rules.md` + `rules/`, `plugins/dev/hooks/dev-rules/`)
 
 - The hooks make RED-first deterministic: production edits blocked until a
   failing test exists (sentinels under `<workspace>/.dev-rules/`, scoped to the
   `.solvers/<name>/` or root the call targets -- issue #26). Behavior
   and per-repo opt-out are documented in `docs/dev-rules.md` -- keep code
   and doc in lockstep.
-- Hook changes require running `hooks/test/*.sh` (all green) before commit.
+- Hook changes require running `plugins/dev/hooks/test/*.sh` (all green) before commit.
 
-### dev skill leaves (`skills/dev/`)
+### dev skill leaves (`plugins/dev/skills/dev/`)
 
 - **`engineering/rules.md` and its groups (`engineering/rules/*.md`) are
   language-agnostic BY LAW.** They load for EVERY code session in every
@@ -218,7 +248,7 @@ repos. Read them before changing anything.
   rule). The draft of both is shown to the owner in chat first; nothing is
   written to `skills/` until the owner confirms it.
 
-### skill-rules (`skills/skill-rules/`)
+### skill-rules (`plugins/skill-rules/skills/skill-rules/`)
 
 - The discipline skill itself: keep the rationalizations table and red
   flags populated from real failures; description stays verbatim English
@@ -227,13 +257,19 @@ repos. Read them before changing anything.
 
 ## Common mistakes
 
-- Bumping content without bumping the single plugin version (auto-update
-  silently stops).
+- Bumping content without bumping the marketplace version in every
+  manifest (auto-update silently stops; `scripts/check_manifests.sh` catches
+  a partial bump).
+- Editing one manifest of a plugin and not the other (Claude vs
+  Antigravity drift).
 - Declaring `hooks` in `plugin.json` (breaks the whole plugin).
-- Reintroducing per-area plugins/marketplaces or cross-marketplace
-  dependencies -- retired in 1.0.0.
+- A skill pointing at another plugin's folder by relative path (breaks
+  once each plugin is cached on its own).
+- Re-listing an upstream plugin in the `xgodev` marketplace instead of a
+  cross-marketplace dependency (duplicates it).
 - Putting USER-FACING skills in `.claude/skills/` (project-local, not
-  distributed); shipped plugin skills live in `skills/<name>/SKILL.md`.
+  distributed); shipped plugin skills live in
+  `plugins/<plugin>/skills/<name>/SKILL.md`.
 - Any Portuguese string (run a language sweep before push).
 - Historical asides in the README ("X removed in N.N.N", "formerly Y",
   migration walkthroughs for layouts nobody used). The README describes

@@ -1,5 +1,50 @@
 # Changelog
 
+## [2.0.0]
+
+### Changed (BREAKING)
+
+- The repository is now the `xgodev` plugin marketplace (`xgodev/marketplace`,
+  moved from `xgodev/claude-plugin`; GitHub redirects the old URL). The single
+  `claude-plugin` was split into three independent plugins under `plugins/`,
+  each installable on its own in Claude Code and Google Antigravity:
+  - `dev` -- the `dev` skill (engineering discipline, Quality Gate, Go/boost,
+    Rust/Slint, Python, Java, git flows), every hook, and the `superpowers`
+    dependency.
+  - `ux-ui` -- the design skill (catalog + references).
+  - `skill-rules` -- the skill-authoring portability skill.
+- Migration: `marketplace.json` maps `"renames": {"claude-plugin": "dev"}`,
+  so Claude Code rewrites an enabled `claude-plugin@xgodev` to `dev@xgodev`
+  in user, project and local settings; `/plugin install dev@xgodev` once
+  fetches it (a git-added marketplace reports `Plugin "dev" not cached`
+  until then). `ux-ui@xgodev` and `skill-rules@xgodev` are installed by hand.
+  Anything that names `claude-plugin@xgodev` switches to `dev@xgodev`.
+- Skill namespaces follow their plugin: `dev:dev`, `ux-ui:ux-ui`,
+  `skill-rules:skill-rules` (were `claude-plugin:*`).
+- `dev` door: the UI/UX row invokes the `ux-ui` skill by name instead of the
+  `../ux-ui/index.md` path, which no longer resolves once each plugin is
+  cached on its own; when `ux-ui` is not installed it tells the user to
+  install it instead of improvising design guidance.
+- `scripts/install-antigravity.sh [--project <dir>] [plugin ...]` links each
+  plugin folder as `<plugins-dir>/<plugin>` (default: every plugin) and
+  removes the old all-in-one `claude-plugin` link to the same clone.
+
+### Added
+
+- `scripts/check_manifests.sh` (run in CI): every plugin has a Claude and an
+  Antigravity manifest with the same name, version and description; name
+  equals the folder; every plugin is listed in `marketplace.json` with source
+  `./plugins/<name>`; one version across plugins, README and CHANGELOG; no
+  `hooks` key in Claude manifests; no `dependencies` in Antigravity manifests.
+- `docs/marketplace/README.md`: marketplace layout, rules and migration.
+- Tests: `scripts/test/check_manifests_test.sh`,
+  `scripts/test/install_antigravity_test.sh`.
+
+### Fixed
+
+- token-hygiene `plugin-cache` check also finds plugins kept under
+  `plugins/<name>/` in a marketplace, which it skipped before.
+
 ## [1.36.0]
 
 ### Added

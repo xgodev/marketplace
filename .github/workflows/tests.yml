@@ -13,19 +13,19 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Validate manifests
+      - name: Manifests and version discipline (every plugin, both manifests, README, CHANGELOG)
         run: |
-          jq -e . .claude-plugin/plugin.json > /dev/null
-          jq -e . .claude-plugin/marketplace.json > /dev/null
-          jq -e . hooks/hooks.json > /dev/null
-      - name: Version discipline (plugin.json == README == CHANGELOG)
+          jq -e . plugins/dev/hooks/hooks.json > /dev/null
+          bash scripts/check_manifests.sh
+      - name: Repo script tests (manifest check, Antigravity installer)
         run: |
-          v=$(jq -r .version .claude-plugin/plugin.json)
-          grep -q -- "- Version: $v" README.md
-          grep -q "## \[$v\]" CHANGELOG.md
-      - name: Hook unit tests
+          for t in scripts/test/*.sh; do
+            echo "== $t"
+            bash "$t"
+          done
+      - name: Hook unit tests (dev plugin)
         run: |
-          for t in hooks/test/*.sh; do
+          for t in plugins/dev/hooks/test/*.sh; do
             echo "== $t"
             bash "$t"
           done
