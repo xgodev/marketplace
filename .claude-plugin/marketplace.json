@@ -5,16 +5,58 @@
     "url": "https://github.com/xgodev"
   },
   "metadata": {
-    "description": "The xgodev Claude Code marketplace: a single all-in-one plugin bundling every xgodev skill, hook, and tool."
+    "description": "The xgodev marketplace: independent plugins for engineering discipline, UI/UX design and skill authoring, for Claude Code and Google Antigravity."
   },
-  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-plugins-official"
+  ],
+  "renames": {
+    "claude-plugin": "dev"
+  },
   "plugins": [
     {
-      "name": "claude-plugin",
-      "source": "./",
-      "description": "All-in-one xgodev plugin: the boost skill set (github.com/xgodev/boost), the Quality Gate (dispatcher + per-language gates + the quality-gate skill + opt-in PR-gate hook), the dev-rules engineering-discipline skill with RED-first enforcement hooks, the skill-rules skill-authoring discipline, and the ux-ui design skill (searchable catalog + per-framework routing + UX methodology references).",
-      "category": "bundle",
-      "tags": ["go", "golang", "boost", "quality-gate", "tdd", "discipline", "skills", "hooks", "ux", "ui", "design"]
+      "name": "dev",
+      "source": "./plugins/dev",
+      "description": "Engineering discipline for any code: RED-first rules with enforcement hooks, the Quality Gate (runs the xgodev/quality-gate Docker images, PR-gate hook, fails open), Go/boost docs (github.com/xgodev/boost), Rust (with Slint UI), Python and Java discipline, and the git flows (release-train plus Git Flow, GitHub Flow, GitLab Flow and trunk-based).",
+      "category": "development",
+      "tags": [
+        "tdd",
+        "discipline",
+        "quality-gate",
+        "go",
+        "golang",
+        "boost",
+        "rust",
+        "slint",
+        "python",
+        "java",
+        "git",
+        "hooks"
+      ]
+    },
+    {
+      "name": "ux-ui",
+      "source": "./plugins/ux-ui",
+      "description": "UI/UX design skill: a searchable catalog (palettes, styles, typography, charts, UX guidelines, per-framework patterns) plus UX methodology references, on any web or mobile stack.",
+      "category": "design",
+      "tags": [
+        "ux",
+        "ui",
+        "design",
+        "accessibility",
+        "design-system"
+      ]
+    },
+    {
+      "name": "skill-rules",
+      "source": "./plugins/skill-rules",
+      "description": "Skill-authoring discipline: every Claude skill must be portable across all developers and machines (no user paths, no absolute paths to other repos, no pinned versions).",
+      "category": "development",
+      "tags": [
+        "skills",
+        "portability",
+        "discipline"
+      ]
     }
   ]
 }

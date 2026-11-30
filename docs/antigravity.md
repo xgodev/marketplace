@@ -1,68 +1,84 @@
 # Google Antigravity Integration
 
-The all-in-one `claude-plugin` repository provides first-class, dual-target
-support for **Google Antigravity** (both Antigravity CLI `agy` and the Antigravity IDE).
+Every plugin of the `xgodev` marketplace is also a Google Antigravity plugin
+(both the Antigravity CLI `agy` and the Antigravity IDE). Each
+`plugins/<name>/` carries an `.antigravity-plugin/plugin.json` beside its
+`.claude-plugin/plugin.json` (same name, version and description, checked by
+`scripts/check_manifests.sh`), so one clone is the source for both harnesses:
 
-The single repository acts as the single source of truth:
 - **Skills** (`dev`, `ux-ui`, `skill-rules`) are loaded directly by Antigravity
   with native progressive disclosure.
-- **Hooks** (`hooks.json` at the repository root) route lifecycle events
-  through `hooks/antigravity-adapter.sh`, which dynamically executes the
-  canonical definitions in `hooks/hooks.json`.
+- **Hooks** -- only `dev` ships them. `plugins/dev/hooks.json` routes
+  lifecycle events through `plugins/dev/hooks/antigravity-adapter.sh`, which
+  dynamically executes the canonical definitions in
+  `plugins/dev/hooks/hooks.json`.
 - **Project discipline state** (`.dev-rules/`, `.dev-rules.json`, `.qg.yaml`,
   `.qg-hook.json`) is 100% shared between Claude Code and Antigravity:
   sentinels unlocked in one harness are recognized in the other, and commits in
   either re-arm the guards.
+- **Dependencies** are a Claude Code feature: Antigravity manifests declare
+  none, so `superpowers` is not pulled in there.
 
 ---
 
 ## Installation
 
+`scripts/install-antigravity.sh` links each plugin folder of the clone on its
+own. With no plugin named it links every plugin; name plugins to pick a
+subset. Any `git pull` in the clone updates the plugins live for both Claude
+Code and Antigravity.
+
 ### Global (All Projects)
 
-Link the clone into your Antigravity global plugins directory:
-
 ```bash
-./scripts/install-antigravity.sh
+./scripts/install-antigravity.sh              # dev, skill-rules, ux-ui
+./scripts/install-antigravity.sh dev ux-ui    # only these
 ```
 
-This creates a symlink at:
-`~/.gemini/config/plugins/claude-plugin -> /path/to/claude-plugin`
+This creates one symlink per plugin:
+`~/.gemini/config/plugins/<plugin> -> /path/to/marketplace/plugins/<plugin>`
 
-Restart Antigravity or the `agy` CLI to discover the plugin. Any `git pull` in
-this repository updates the plugin live for both Claude Code and Antigravity.
+Restart Antigravity or the `agy` CLI to discover the plugins.
 
 ### Project-Specific
 
-Link into a specific project workspace:
-
 ```bash
-./scripts/install-antigravity.sh --project /path/to/project
+./scripts/install-antigravity.sh --project /path/to/project dev
 ```
 
-This installs into `<project>/.agents/plugins/claude-plugin` without touching
+This installs into `<project>/.agents/plugins/<plugin>` without touching
 global configuration.
+
+### Upgrading from the all-in-one link
+
+An install made before the split has a single
+`<plugins-dir>/claude-plugin` link to the repository root. Running the
+installer removes that link (only when it points to this clone) and links the
+plugins one by one.
 
 ### Uninstall
 
 ```bash
-./scripts/install-antigravity.sh --uninstall
-# Or for a specific project:
+./scripts/install-antigravity.sh --uninstall            # every plugin link it owns
+./scripts/install-antigravity.sh --uninstall dev        # one plugin
 ./scripts/install-antigravity.sh --uninstall --project /path/to/project
 ```
+
+It removes only symlinks pointing to this clone; anything else is left intact
+(and installing over it needs `--force`).
 
 ---
 
 ## Architecture & Event Mapping
 
-The root `hooks.json` registers Antigravity lifecycle events and delegates to
-`hooks/antigravity-adapter.sh`:
+`plugins/dev/hooks.json` registers Antigravity lifecycle events and delegates
+to `hooks/antigravity-adapter.sh` (paths below are relative to `plugins/dev/`):
 
 ```text
 Antigravity Runtime (protojson stdin)
        │
        ▼
-   hooks.json (root)
+   hooks.json (plugin root)
        │
        ▼
 hooks/antigravity-adapter.sh
@@ -98,8 +114,8 @@ hooks/antigravity-adapter.sh
 
 ## Validation
 
-Verify plugin integrity anytime using the Antigravity CLI validator:
+Verify a plugin's integrity anytime using the Antigravity CLI validator:
 
 ```bash
-agy plugin validate .
+agy plugin validate plugins/dev
 ```

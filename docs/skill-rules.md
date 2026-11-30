@@ -16,7 +16,7 @@ writing -- not a passive reference skimmed after the fact.
 
 ## Install
 
-`skill-rules` ships as part of the all-in-one `claude-plugin` -- see the
+`skill-rules` ships as its own plugin (`skill-rules@xgodev`) -- see the
 [repo README](../README.md) for install and update instructions.
 
 ## What it provides

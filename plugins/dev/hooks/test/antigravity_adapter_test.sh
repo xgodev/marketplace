@@ -7,7 +7,6 @@ set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 ADAPTER="$ROOT/hooks/antigravity-adapter.sh"
-INSTALLER="$ROOT/scripts/install-antigravity.sh"
 
 SBX="$(mktemp -d)"
 trap 'rm -rf "$SBX"' EXIT
@@ -196,28 +195,11 @@ rm -f "$SBX/.dev-rules/.mode-feature"
 out="$(run_adapter PreToolUse "invalid-json")"
 chk 'echo "$out" | jq -e ".decision == \"allow\"" >/dev/null 2>&1' "PreToolUse fails open (allow) on malformed json"
 
-# --- 11. Installer check ---
-chk '[ -f "$INSTALLER" ] && [ -x "$INSTALLER" ]' "install-antigravity.sh exists and is executable"
-if [ -x "$INSTALLER" ]; then
-  chk 'bash "$INSTALLER" --help >/dev/null 2>&1' "installer --help works"
-  chk '! bash "$INSTALLER" --invalid-flag >/dev/null 2>&1' "installer rejects unknown flags"
-
-  TEST_PROJ="$SBX/test-proj"
-  mkdir -p "$TEST_PROJ"
-  bash "$INSTALLER" --project "$TEST_PROJ" >/dev/null 2>&1
-  chk '[ -d "$TEST_PROJ/.agents/plugins/claude-plugin" ]' "installer creates project plugin directory"
-  chk '[ -f "$TEST_PROJ/.agents/plugins/claude-plugin/.antigravity-plugin/plugin.json" ] || [ -f "$TEST_PROJ/.agents/plugins/claude-plugin/plugin.json" ]' "installed project plugin has plugin manifest"
-  chk '[ -f "$TEST_PROJ/.agents/plugins/claude-plugin/hooks.json" ]' "installed project plugin has hooks.json"
-
-  bash "$INSTALLER" --uninstall --project "$TEST_PROJ" >/dev/null 2>&1
-  chk '[ ! -d "$TEST_PROJ/.agents/plugins/claude-plugin" ]' "installer cleanly uninstalls project plugin"
-fi
-
-# --- 12. agy plugin validate ---
+# --- 11. agy plugin validate (plugin root) ---
 if command -v agy >/dev/null 2>&1; then
   out="$(agy plugin validate "$ROOT" --json 2>&1)"
   rc=$?
-  chk '[ "$rc" -eq 0 ]' "agy plugin validate passes on repo root with 0 errors"
+  chk '[ "$rc" -eq 0 ]' "agy plugin validate passes on the plugin root with 0 errors"
   err_count="$(echo "$out" | jq '[.findings[] | select(.severity == "error")] | length' 2>/dev/null || echo 0)"
   chk '[ "$err_count" -eq 0 ]' "agy plugin validate reports 0 errors"
 fi

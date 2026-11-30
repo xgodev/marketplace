@@ -8,19 +8,19 @@ entry skill's tiny index loads on every trigger -- every deeper file loads on
 demand only when the question actually needs it.
 
 > The skill documents `boost`, but it is **distributed from this repo** as
-> part of `claude-plugin`. The boost source code lives in
+> part of the `dev` plugin. The boost source code lives in
 > [`xgodev/boost`](https://github.com/xgodev/boost).
 
 ## Install
 
-`golang-boost` (the `dev` skill's golang leaf) ships as part of the all-in-one
-`claude-plugin` -- see the [repo README](../README.md) for install and
-update instructions.
+`golang-boost` (the `dev` skill's golang leaf) ships in the `dev` plugin
+(`dev@xgodev`) -- see the [repo README](../README.md) for install and update
+instructions.
 
 ## What's inside
 
 ```
-skills/dev/golang/
+plugins/dev/skills/dev/golang/
   boost/
     index.md                 # entry index: 8 top-level contexts, ~25 lines
     references/
@@ -64,7 +64,7 @@ of them -- the drift that is invisible at runtime, because wrong keys and their
 out of its scope.
 
 Run `python3 scripts/verify_references.py` after editing any reference file --
-it confirms every `references/....md` pointer in `skills/dev/golang/boost/` still
+it confirms every `references/....md` pointer in `plugins/dev/skills/dev/golang/boost/` still
 resolves.
 
 ## Maintenance
@@ -72,8 +72,8 @@ resolves.
 The `boost` skill co-evolves with the boost framework but lives in this
 separate repo. See [`CLAUDE.md`](../CLAUDE.md) for the sync rule: whenever a
 boost component changes in `xgodev/boost`, the matching reference file (under
-`skills/dev/golang/boost/references/`) must be updated here in a corresponding PR, with
-a `plugin.json` version bump.
+`plugins/dev/skills/dev/golang/boost/references/`) must be updated here in a
+corresponding PR, with a marketplace version bump.
 
 ## License
 

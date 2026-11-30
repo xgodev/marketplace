@@ -41,6 +41,11 @@ printf '{"mcpServers":{"dup":{"url":"x"}}}' > "$home/plugins/cache/acme/acme/1.0
 printf '{"name":"acme","version":"1.0.0"}' > "$home/plugins/marketplaces/acme/.claude-plugin/plugin.json"
 printf '{"name":"acme","version":"1.0.0","extra":1}' > "$home/plugins/cache/acme/acme/1.0.0/.claude-plugin/plugin.json"
 
+# ... and the same drift in a marketplace that keeps its plugins under plugins/<name>/.
+mkdir -p "$home/plugins/marketplaces/multi/plugins/beta/.claude-plugin" "$home/plugins/cache/multi/beta/2.0.0/.claude-plugin"
+printf '{"name":"beta","version":"2.0.0"}' > "$home/plugins/marketplaces/multi/plugins/beta/.claude-plugin/plugin.json"
+printf '{"name":"beta","version":"2.0.0","extra":1}' > "$home/plugins/cache/multi/beta/2.0.0/.claude-plugin/plugin.json"
+
 # Today's spend: a main session with a huge context per request, plus a
 # subagent transcript that outweighs it. Streaming repeats one message on
 # several lines; it must be counted once.
@@ -58,6 +63,7 @@ check "dispatch: enabled and idle"   "app: superpowers@official is ON but nothin
 if grep -q "busy:" <<<"$out"; then echo "FAIL: a project that uses dispatch must not be reported"; fail=1; else echo "ok  : enabled and used is silent"; fi
 check "mcp: duplicate server"        "MCP server 'dup' declared 2x"    "$out"
 check "plugin-cache: drift"          "acme/acme 1.0.0"                 "$out"
+check "plugin-cache: drift under plugins/<name>" "multi/beta 2.0.0"     "$out"
 check "usage: subagent share"      "subagents were 75% of"           "$out"
 check "usage: context per request"   "300k tokens of context per request" "$out"
 check "usage: streaming counted once" "1.2M tokens" "$out"

@@ -1,0 +1,13 @@
+{
+  "name": "ux-ui",
+  "displayName": "ux-ui (xgodev)",
+  "version": "2.0.0",
+  "description": "UI/UX design skill: a searchable catalog (palettes, styles, typography, charts, UX guidelines, per-framework patterns) plus UX methodology references, on any web or mobile stack.",
+  "author": {
+    "name": "xgodev"
+  },
+  "repository": "https://github.com/xgodev/marketplace.git",
+  "suggestedPrompts": [
+    "Explore UI/UX design components, charts, and guidelines"
+  ]
+}

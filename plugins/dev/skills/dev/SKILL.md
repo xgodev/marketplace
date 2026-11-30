@@ -19,4 +19,4 @@ Paths are relative to this directory (`skills/dev/`).
 | Slint UI -- `.slint` files, accessibility of custom controls (role, label, checked, selected), what macOS reports per role, e2e tests through the accessibility tree (scrolling, clearing fields, click order), popups holding a slider, views that must refresh after a change | `rust/slint.md` (with `rust/rules.md`) |
 | Python code -- pyproject/uv toolchain, typing, noqa/type: ignore suppression, pytest shapes | `python/rules.md` |
 | Java code -- Maven/Gradle layout, Spring Boot | `java/rules.md` |
-| UI/UX design -- palettes, styles, typography, charts, per-framework patterns, heuristics, a11y, design systems | `../ux-ui/index.md` (the ux-ui skill owns the design catalog + references) |
+| UI/UX design -- palettes, styles, typography, charts, per-framework patterns, heuristics, a11y, design systems | not a dev leaf: invoke the `ux-ui` skill (plugin `ux-ui@xgodev`, owns the design catalog + references). Not installed -> tell the user to run `/plugin install ux-ui@xgodev`; never improvise design guidance |
