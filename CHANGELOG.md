@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.4.5]
+
+### Changed
+
+- `dev` boost skill, `references/bootstrap/adapter-pubsub.md` (issue #25,
+  item 3): one handler fed by several subscriptions routes by the envelope
+  -- `Source()` (`pubsub://<subscription>`) for a plain message, `Type()`
+  for a CloudEvent, whose source is the publisher's -- never by a payload
+  field, and validates the payload after. The adapter's handling of a
+  non-CloudEvents message (uuid id, type `pubsub.message`) is now stated
+  instead of "binary-mode CloudEvents only".
+
 ## [2.4.4]
 
 ### Changed
