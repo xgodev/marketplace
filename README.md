@@ -27,8 +27,10 @@ Google Antigravity. Install only the ones you use.
     (`release-train`, recommended; Git Flow, GitHub Flow, GitLab Flow,
     trunk-based) with SemVer tags and Conventional Commits. Work outside
     the current issue is proposed as a new issue plus a separate session,
-    created only after the user's yes. Each language leaf says how a LAW is
-    written in that language.
+    created only after the user's yes. A new feature resting on one
+    request or an opinion is assessed first (`go` / `needs-clarification` /
+    `kill`, the owner decides) before it is designed. Each language leaf
+    says how a LAW is written in that language.
   - **Quality Gate** -- the gate flow plus a PR-gate hook (`gh pr create`
     is gated; `git push` never is). The gate itself lives in
     [`xgodev/quality-gate`](https://github.com/xgodev/quality-gate) and
@@ -224,4 +226,4 @@ images. See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 MIT -- see [LICENSE](LICENSE).
 
-- Version: 2.0.0
+- Version: 2.1.0

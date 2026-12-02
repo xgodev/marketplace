@@ -35,8 +35,9 @@ language leaves cite them.
 - LAW 3 -- Verify before claiming done: run it, read the output, tear down
   what you launched.
 - LAW 10 -- Fix tooling at the source repo, never the cache.
-- LAW 13 -- Spec-driven flow: understand with the user first; a bug goes to
-  RED, a feature to a plan, batched per delivery.
+- LAW 13 -- Spec-driven flow: understand with the user first; a new idea
+  resting on one ask is assessed first (`assess.md`); a bug goes to RED, a
+  feature to a plan, batched per delivery.
 - LAW 41 -- Git follows the project's declared flow; none declared -> the
   team picks one from `git.md` before the first branch.
 - LAW 42 -- Work outside the current issue: propose a new issue plus a

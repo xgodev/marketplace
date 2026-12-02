@@ -1,6 +1,37 @@
 # Converge loop, bug verdict and idea assessment -- design
 
-Status: proposed 2026-12-02, awaiting owner approval. Issue #55.
+Status: approved 2026-12-02; shipped in 2.1.0 as the assessment leaf only.
+Issue #55.
+
+## Outcome
+
+The writing-skills baseline (subagents on the CURRENT rules, under time and
+authority pressure) decided what shipped:
+
+- **Converge (LAW 43): not added.** The agent refused "tell me it's done",
+  re-checked R1-R4 one by one against code and tests, and named the
+  requirement without proof -- citing LAW 3 and
+  verification-before-completion ("Requirements met: line-by-line
+  checklist").
+- **Bug verdict (LAW 44): not added.** The agent committed and pushed but
+  kept the issue open, commented what was proven and what was not (the
+  original repro on staging), and planned to re-run that repro before
+  closing -- citing LAW 3.
+- **Idea assessment: added** (`plugins/dev/skills/dev/engineering/assess.md`).
+  The agent doubted the single request but went straight to scoping the
+  build, promised the plan for the date, and said it would build the big
+  option if the owner insisted: "the rules don't say to question whether
+  it's worth building -- LAW 13 is about the intended behavior, not
+  validating value".
+
+With the leaf in place (GREEN), two weak-evidence cases (the same offline
+request; a competitor-driven AI chat panel pushed by the CTO) both sent the
+`needs-clarification` verdict before any design, and a control backed by
+real demand (14 of 40 accounts, 212 tickets) skipped the assessment and
+went to brainstorming.
+
+The sections below are the design as approved; LAWs 43 and 44 stay here as
+the fallback if a later failure shows they are needed.
 
 ## Intent
 

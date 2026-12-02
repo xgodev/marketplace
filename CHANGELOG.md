@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.1.0]
+
+### Added
+
+- `dev`: `engineering/assess.md` -- before brainstorming a NEW feature whose
+  need rests only on an opinion or a single request, the agent sends one
+  assessment (problem, evidence for, evidence against and cost, options
+  including "do nothing", verdict `go` / `needs-clarification` / `kill`)
+  and the owner decides; the decision is recorded on the idea's issue or in
+  `docs/<idea>/`. LAW 13 and its index line route to it; the dev door has a
+  row and the skill description a trigger for it (issue #55).
+- `docs/spec-kit-gaps/`: design and plan comparing the flow with
+  `github/spec-kit`. Its converge loop and bug verdict were tested against
+  the current rules first; agents already re-checked every requirement and
+  kept the bug open until the original symptom was re-run (LAW 3), so no
+  rule was added for them.
+
 ## [2.0.0]
 
 ### Changed (BREAKING)
