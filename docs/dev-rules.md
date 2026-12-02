@@ -44,6 +44,16 @@ starts the session with a self-contained brief (issue link, scope, done
 criteria), titled `TYPE - #N title`. A `SessionStart` hook carries the rule
 into every session in a git repo (see *unrelated-work reminder* below).
 
+LAW 13 opens with an assessment when the request is a NEW feature whose
+need rests only on an opinion or a single request: the
+`engineering/assess.md` leaf has the agent send one message before any
+design -- problem, evidence for, evidence against and cost, options with
+"do nothing" among them, and a verdict (`go`, `needs-clarification`,
+`kill`; one request or an opinion is never `go`). The owner decides; the
+decision is recorded on the idea's issue or in `docs/<idea>/`, and an
+owner `go` against the verdict is recorded as theirs. Only then does
+brainstorming start.
+
 It is the companion to the [Quality Gate](quality-gate.md), whose Docker
 images this plugin runs: the gate catches mechanical metric regressions (fmt, lint,
 build, test, complexity, coverage); `dev-rules` governs the judgment the

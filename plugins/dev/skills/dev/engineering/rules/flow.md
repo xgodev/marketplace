@@ -36,7 +36,10 @@ time-pressure, authority, or sunk-cost exception.
     Locate the source first; the cache is read-only in practice.
 13. **Spec-driven flow: understand before you encode.** Every change starts
     with `brainstorming` -- lock the problem and the intended behavior WITH the
-    user before touching production code. Then the path forks. A **bug** goes
+    user before touching production code. A request for something NEW whose
+    need rests only on an opinion or a single ask first goes through
+    `../assess.md` (WHETHER to build it); brainstorming (HOW) starts only
+    after the owner decides. Then the path forks. A **bug** goes
     brainstorming -> RED (write the failing test from the intended behavior,
     run it, see it fail) -> only THEN read the implementation and fix. A
     **feature/improvement** goes brainstorming -> `writing-plans` ->
@@ -151,6 +154,9 @@ First-person thoughts that mean you are mid-violation. Each maps to the rule it 
   code, not the intended behavior).
 - "I'll just start coding, the brainstorm/plan is obvious" -> LAW 13 (every
   change starts with brainstorming; bug -> RED, feature -> writing-plans).
+- "They said build it, I'll start on the design" (and the need is one ask
+  or an opinion) -> LAW 13 + `../assess.md` (the verdict comes before the
+  design; the owner decides after seeing it).
 - "The history shows their flow" / "I'll branch from `main` now and adjust
   if they want something else" -> LAW 41 (find the declared flow; none ->
   the team picks from `../git.md` before the first branch).
