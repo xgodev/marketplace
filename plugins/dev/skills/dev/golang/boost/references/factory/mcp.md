@@ -39,6 +39,25 @@ res, err := cli.Session().CallTool(ctx, &mcp.CallToolParams{Name: "greet", Argum
 - Client: the constructor connects; `Session()` (`*mcp.ClientSession`), `Instance()`, `Close()`.
 - A second server/upstream: `NewServerWithConfigPath(ctx, "boost.factory.mcp.server.admin")` / `NewClientWithConfigPath(ctx, "boost.factory.mcp.client.github")` -- unset keys fall back to the root defaults.
 
+## One server, several routes
+
+`Handler()` records each HTTP request's URL path and a tool reads it with
+`server.RequestPath(req)`, so one server mounted under a prefix serves
+`/mcp/<plugin>` -- never one server per route:
+
+```go
+e.Any("/mcp/:plugin", echo.WrapHandler(srv.Handler()))
+
+mcp.AddTool(srv.Instance(), &mcp.Tool{Name: "ask"},
+    func(ctx context.Context, req *mcp.CallToolRequest, in askIn) (*mcp.CallToolResult, askOut, error) {
+        plugin := path.Base(server.RequestPath(req)) // "/mcp/sales" -> "sales"
+        ...
+    })
+```
+
+The path travels in the `X-Boost-Mcp-Request-Path` header, which `Handler()`
+always overwrites (a client cannot forge it). `RequestPath` is empty over STDIO.
+
 ## Keys
 
 Server (`BOOST_FACTORY_MCP_SERVER_*`): `name` (empty = `boost.applicationName`),
@@ -84,3 +103,4 @@ factory with `Endpoint: ts.URL, MaxRetries: -1`.
 | Hand-written `http.ListenAndServe` for the MCP endpoint | `srv.Serve(ctx)`, or mount `srv.Handler()` on the existing echo server |
 | Propagating trace headers by hand | Register the otel plugin on both sides -- it uses `_meta` |
 | Client constructed per request | Build once (fx module), reuse `Session()` |
+| One MCP server (or port) per route | One server, `srv.Handler()` under a prefix, tools branch on `server.RequestPath(req)` |

@@ -1,6 +1,6 @@
 {
   "name": "jovee",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "Drive the JoVee guitar apps (Rig, Studio, Jam, Live, Tone, Lut) from your agent: registers their six MCP servers on install, plus a skill for using them without damaging the live rig.",
   "author": {
     "name": "xgodev"

@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.4.2]
+
+### Changed
+
+- `dev` boost skill synced with boost 1.10.0 (issue #53).
+  - `references/factory/k8s.md` rewritten: `NewConfig*` + `NewClientsetForConfig`
+    / `NewDynamicClientForConfig`, `NewDynamicInformer`, `ResourceCache`
+    (list+watch of a custom resource, `Changes`, `PatchStatus`; fx
+    `clientfx.NewResourceCache` syncs on start), leader election
+    (`leaderelection.NewElector` + `Lead`, keys under
+    `boost.factory.k8s.leaderelection`, Lease RBAC). `NewClientset*` marked
+    deprecated; the fx module provides `*rest.Config`, `*kubernetes.Clientset`
+    and `dynamic.Interface` and fails the start on a build error. Env names
+    fixed to `BOOST_FACTORY_K8S_KUBE__CONFIG__PATH` / `..._CONTEXT`.
+  - `references/factory/mcp.md`: one server serves several routes,
+    tools read the route with `server.RequestPath(req)`.
+
 ## [2.4.1]
 
 ### Changed
