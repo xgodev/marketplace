@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.4.1]
+
+### Changed
+
+- `dev` boost skill synced with boost 1.10.0 (issues #49, #50, #51).
+  - `references/factory/pgx.md`: four keys with defaults -- `.connectString`
+    (default `postgres://localhost:5432/postgres?sslmode=disable`),
+    `.username` / `.password` (non-empty now OVERRIDE the DSN, `PGUSER` /
+    `PGPASSWORD` and the OS-user fallback; empty keeps the DSN's), `.ping`;
+    `pgx.NewConnConfig` builds the config without connecting.
+  - `references/factory/godror.md` and `references/builder.md` (`*sql.DB`):
+    `.ping` (default `true`); `false` skips the boot ping so a `@Job` can
+    handle a database that is down on its first query.
+  - `references/factory/echo.md`: the `jwt` plugin (Bearer JWT against a
+    JWKS, keys under `boost.factory.echo.plugins.jwt`, `ClaimsFromContext`)
+    for services outside a mesh; `builder.md` lists `jwt` among the `rest`
+    plugins; Go LAW 19 points at it outside a mesh.
+  - The `*sql.DB` examples use the name `orders`.
+
 ## [2.4.0]
 
 ### Changed

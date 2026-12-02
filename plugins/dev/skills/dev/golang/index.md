@@ -118,8 +118,11 @@ change.
 
 - **19** -- No JWT middleware, hand-rolled TLS, or retry loop around an
   internal call when the mesh does it (Istio `RequestAuthentication` +
-  `AuthorizationPolicy`, `VirtualService` retries/timeouts). Before writing
-  a client/server, check the boost factory for it (`boost/index.md`).
+  `AuthorizationPolicy`, `VirtualService` retries/timeouts). Outside a mesh
+  (Cloud Run, a VM) the token check is boost's echo `jwt` plugin
+  (`boost/references/factory/echo.md`), still not a hand-written
+  middleware. Before writing a client/server, check the boost factory for
+  it (`boost/index.md`).
 - **20** -- Nothing under `internal/pkg/domain/` imports
   `internal/pkg/datastore/...`, `internal/pkg/client/...`, a driver
   (`mongo-driver`, `resty`, `pgx`), a transport (`net/http`, `echo`,

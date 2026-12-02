@@ -341,7 +341,7 @@ package rest
 
 | Type | Plugins root | Plugins (default set first) |
 |---|---|---|
-| `rest` | `boost.factory.echo.plugins` | **`recover`, `requestId`, `logger`, `errorHandler`, `health`**, `prometheus`, `otel`, `datadog`, `pprof`, `swagger`, `cors`, `gzip`, `bodyLimit`, `bodydump`, `semaphore`, `status`, `multiServer`, `bytedanceSonic`, `goccyGoJson` |
+| `rest` | `boost.factory.echo.plugins` | **`recover`, `requestId`, `logger`, `errorHandler`, `health`**, `prometheus`, `otel`, `datadog`, `pprof`, `swagger`, `cors`, `gzip`, `bodyLimit`, `bodydump`, `semaphore`, `jwt`, `status`, `multiServer`, `bytedanceSonic`, `goccyGoJson` |
 | `grpc` | `boost.factory.grpc.server.plugins` | **`log`**, `prometheus`, `datadog`, `compressor` |
 | `mcp` | `boost.factory.mcp.server.plugins` | **`log`**, `otel` |
 | `cloudevents` | `boost.bootstrap.function.adapter.cloudevents.http.plugins` | `otel` (no default) |
@@ -412,21 +412,29 @@ closed by the generated module when the app stops.
 ### `*sql.DB` -- `drivers=[godror]` or `drivers=[pgx]`
 
 ```go
-// internal/pkg/datastore/gold/oracle/datastore.go -- no godror/pgx module by hand
+// internal/pkg/datastore/orders/oracle/datastore.go -- no godror/pgx module by hand
 // @Provide(index=0)
-// @Inject(index=0, name=gold, drivers=[godror], plugins=[health, otel])
-func New(db *sql.DB) gold.Repository { ... }
+// @Inject(index=0, name=orders, drivers=[godror], plugins=[health, otel])
+func New(db *sql.DB) orders.Repository { ... }
 ```
 
-- inject writes `gen/client/database/sql/gold_db.go`: the `*sql.DB`
-  `name:"gold"` from `NewDBWithConfigPath` of the named driver's factory,
+- inject writes `gen/client/database/sql/orders_db.go`: the `*sql.DB`
+  `name:"orders"` from `NewDBWithConfigPath` of the named driver's factory,
   closed when the app stops. Only that driver is imported: godror needs cgo
   and the Oracle client libraries at run time; pgx is pure Go.
 - Keys under `<factory root>.clients.<name>`: godror
-  `boost.factory.godror.clients.gold.connectString`, `.username`,
-  `.password`, ... (env `BOOST_FACTORY_GODROR_CLIENTS_GOLD_CONNECT__STRING`);
-  pgx the same three under `boost.factory.pgx.clients.<name>`. No `name` is
-  the factory's root. The pool keys stay shared under `boost.factory.sql`.
+  `boost.factory.godror.clients.orders.connectString`, `.username`,
+  `.password`, `.ping`, ... (env `BOOST_FACTORY_GODROR_CLIENTS_ORDERS_CONNECT__STRING`);
+  pgx `.connectString`, `.username`, `.password`, `.ping` under
+  `boost.factory.pgx.clients.<name>`. No `name` is the factory's root. The
+  pool keys stay shared under `boost.factory.sql`.
+- Ping at boot: the factory pings the database while it builds the
+  `*sql.DB`, so a database that is down fails the fx boot before any `@Job`
+  or handler runs. `ping=false` under the client root
+  (`BOOST_FACTORY_GODROR_CLIENTS_ORDERS_PING=false`) skips it: the error
+  shows up on the first query, where the app can handle it (an alert, a
+  retry) -- the shape for a `@Job` that must report a database that is down
+  instead of crashing at boot.
 - `drivers` names exactly one. Consumers of one `*sql.DB` name the same
   driver, or one names it and the others omit it; a `*sql.DB` no consumer
   gives a driver fails the generation.

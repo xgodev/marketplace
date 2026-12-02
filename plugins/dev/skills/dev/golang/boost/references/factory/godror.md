@@ -1,6 +1,6 @@
 **REQUIRED BACKGROUND:** `references/start.md`, `references/wrapper/config.md`. Layout/trio convention -> `references/CONTRIBUTING.md`.
 
-**In a builder app (every new app) this page is NOT the wiring:** the `*sql.DB` is generated from `@Inject(index=0, name=gold, drivers=[godror], plugins=[health, otel])` on the constructor's param, keys under `boost.factory.godror.clients.gold.*` (`references/builder.md`, "`*sql.DB`"). No `oracle.NewDB` and no fx module by hand. The code below is for an app without inject.
+**In a builder app (every new app) this page is NOT the wiring:** the `*sql.DB` is generated from `@Inject(index=0, name=orders, drivers=[godror], plugins=[health, otel])` on the constructor's param, keys under `boost.factory.godror.clients.orders.*` (`references/builder.md`, "`*sql.DB`"). No `oracle.NewDB` and no fx module by hand. The code below is for an app without inject.
 
 ```go
 import oracle "github.com/xgodev/boost/factory/contrib/godror/godror/v0"
@@ -10,7 +10,7 @@ if err != nil { log.Fatalf("oracle: %v", err) }
 defer db.Close()
 ```
 
-Returns `*sql.DB` backed by godror. Configure DSN, user, password, pool sizes under `boost.factory.godror.*` (override `BOOST_FACTORY_GODROR_*`).
+Returns `*sql.DB` backed by godror. Configure DSN, user, password, pool sizes under `boost.factory.godror.*` (override `BOOST_FACTORY_GODROR_*`). `.ping` (default `true`) pings while building the `*sql.DB`, so a database that is down fails the boot; `false` skips it and the connection error shows up on the first query.
 
 ## Observability plugins
 

@@ -1,6 +1,6 @@
 {
   "name": "dev",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Engineering discipline for any code: RED-first rules with enforcement hooks, the Quality Gate (runs the xgodev/quality-gate Docker images, PR-gate hook, fails open), Go/boost docs (github.com/xgodev/boost), Rust (with Slint UI), Python and Java discipline, and the git flows (release-train plus Git Flow, GitHub Flow, GitLab Flow and trunk-based).",
   "author": {
     "name": "xgodev"

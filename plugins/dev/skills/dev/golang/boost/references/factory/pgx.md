@@ -10,7 +10,18 @@ if err != nil { log.Fatalf("pgx: %v", err) }
 defer db.Close()
 ```
 
-Returns `*sql.DB` (database/sql interface) backed by jackc/pgx v5. Three keys only under `boost.factory.pgx.*` (override `BOOST_FACTORY_PGX_*`): `.connectString` (full DSN -- host, port, database, sslmode all live inside it), `.username`, `.password` (the latter two fill in only when the DSN omits them). Pool sizing is shared, not per-factory: `boost.factory.sql.*` (`.connMaxLifetime`, `.connMaxIdletime`, `.maxIdleConns`, `.maxOpenConns`).
+Returns `*sql.DB` (database/sql interface) backed by jackc/pgx v5. Four keys only under `boost.factory.pgx.*` (override `BOOST_FACTORY_PGX_*`):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `.connectString` | `postgres://localhost:5432/postgres?sslmode=disable` | full DSN -- host, port, database, sslmode all live inside it |
+| `.username` | empty | non-empty OVERRIDES the DSN user and the `PGUSER` / OS-user fallback of `pgx.ParseConfig`; empty keeps what the DSN resolved |
+| `.password` | empty | non-empty OVERRIDES the DSN password and `PGPASSWORD`; empty keeps what the DSN resolved |
+| `.ping` | `true` | pings while building the `*sql.DB`, so a database that is down fails the boot; `false` skips it and the connection error shows up on the first query |
+
+So a secret injected as `BOOST_FACTORY_PGX_PASSWORD` wins over a password left in the DSN. `pgx.NewConnConfig(opts)` returns the `*pgx.ConnConfig` (DSN + overrides) without connecting.
+
+Pool sizing is shared, not per-factory: `boost.factory.sql.*` (`.connMaxLifetime`, `.connMaxIdletime`, `.maxIdleConns`, `.maxOpenConns`).
 
 Multi-DB pattern:
 
@@ -39,5 +50,6 @@ No Prometheus plugin exists at this shared layer.
 |---|---|
 | `sql.Open("pgx", dsn)` with hand-built DSN | `pgx.NewDB(ctx)` |
 | Connection URL via `os.Getenv` | `BOOST_FACTORY_PGX_*` |
+| Credentials spliced into `.connectString` from a secret | `.username` / `.password` (they override the DSN's) |
 | Pool sizes hardcoded | Tune via `boost.factory.sql.maxOpenConns` / `.maxIdleConns` (shared root, not under `boost.factory.pgx`) |
 | Forgetting `defer db.Close()` | Add it |

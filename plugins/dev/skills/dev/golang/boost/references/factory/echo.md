@@ -112,6 +112,7 @@ Every plugin below follows the same 3-constructor shape (`New<X>()`, `New<X>With
 | pprof | `.../factory/contrib/labstack/echo/v4/plugins/contrib/hiko1129/echo-pprof/v1` | Exposes Go pprof profiling endpoints -- not for production internet-facing servers |
 | Swagger UI | `.../factory/contrib/labstack/echo/v4/plugins/contrib/swaggo/echo-swagger/v1` | Serves interactive OpenAPI docs |
 | Semaphore | `.../factory/contrib/labstack/echo/v4/plugins/extra/semaphore` | Weighted concurrency limit on request processing |
+| JWT | `.../factory/contrib/labstack/echo/v4/plugins/contrib/golang-jwt/jwt/v5` | Bearer JWT checked against a JWKS before any handler -- for a service OUTSIDE a mesh (see below) |
 
 ```go
 srv, err := echoserver.NewServer(ctx,
@@ -120,6 +121,34 @@ srv, err := echoserver.NewServer(ctx,
     gzip.Register, cors.Register,                  // as needed
     sonicjson.Register,                             // pick ONE json codec swap, not both
 )
+```
+
+### JWT -- a service outside a service mesh
+
+Under Istio the token check stays in the mesh (`RequestAuthentication` +
+`AuthorizationPolicy`), not in the app. Outside a mesh (Cloud Run, a VM)
+this plugin is the answer -- never a hand-written JWT middleware. Off by
+default; builder name `jwt` in `@Server(type=rest, plugins=[...])`. Keys
+under `boost.factory.echo.plugins.jwt`:
+
+| Key | Default | |
+|---|---|---|
+| `.enabled` | `false` | turns it on |
+| `.jwksUrl` | | public keys; required when enabled |
+| `.issuer` | | `iss` every token must carry; required when enabled |
+| `.audience` | | `aud` every token must carry; required when enabled |
+| `.skipPaths` | `["/health", "/ready", "/live"]` | paths served without a token (exact match) |
+| `.leeway` | `30s` | clock skew on `exp`, `nbf`, `iat` |
+
+Enabled with `jwksUrl`, `issuer` or `audience` empty, `Register` fails and
+the server does not boot. Only RS256/ES256 are accepted; any failure is a
+`401` through the `errorHandler` envelope. A handler reads the caller with:
+
+```go
+import "github.com/xgodev/boost/factory/contrib/labstack/echo/v4/plugins/contrib/golang-jwt/jwt/v5"
+
+claims, ok := jwt.ClaimsFromContext(c.Request().Context()) // !ok: a skipped path, or the plugin off
+account := claims.Subject()                                 // the sub claim; others: claims["<name>"]
 ```
 
 ## Custom error -> status, or ignore
