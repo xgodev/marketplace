@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.3.0]
+
+### Added
+
+- `jovee`: a new plugin for people who play through the JoVee guitar apps
+  (Rig, Studio, Jam, Live, Tone, Lut).
+  - Installing it registers the six apps' MCP servers, `jovee-<app>` at
+    `http://127.0.0.1:4123` ... `4173` (`.mcp.json` for Claude Code,
+    `mcp_config.json` for Antigravity).
+  - The `jovee` skill says which app owns which request, what to do when a
+    server fails to connect (open the app; Settings -> System / Integrations
+    -> MCP server, next launch; reconnect), and five steps around every
+    write to the live rig (read, say, write, re-read, restore), plus a
+    re-read before any retry after a write error. Without it, a baseline
+    agent wrote with no snapshot under time pressure, re-sent a write after
+    "session expired" without checking whether it had landed, and debugged
+    plugin config for a closed app; with it, each of those scenarios
+    passed.
+- Docs: `docs/jovee.md`; README, CLAUDE.md, CONTRIBUTING.md,
+  `docs/marketplace/README.md` and `docs/antigravity.md` list the plugin.
+
 ## [2.2.0]
 
 ### Changed

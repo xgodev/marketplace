@@ -31,6 +31,12 @@ plugins/
     .claude-plugin/plugin.json
     .antigravity-plugin/plugin.json
     skills/skill-rules/
+  jovee/                            the JoVee apps' MCP servers + the jovee skill
+    .claude-plugin/plugin.json
+    .antigravity-plugin/plugin.json
+    .mcp.json                       Claude Code: six http servers, one per app
+    mcp_config.json                 Antigravity: the same six
+    skills/jovee/
 scripts/                            repo tooling: manifest check, Antigravity installer, boost verifiers
 tools/token-hygiene/                standalone audit tool for a Claude Code install (not a plugin)
 docs/                               per-area docs
@@ -53,6 +59,9 @@ docs/                               per-area docs
 - **Hooks belong to the plugin that needs them.** Only `dev` ships hooks;
   `hooks/hooks.json` is auto-discovered by Claude Code and never declared in
   `plugin.json`.
+- **MCP servers belong to the plugin that needs them.** Only `jovee` ships
+  them, and only the JoVee apps' own (no third-party server): `.mcp.json`
+  for Claude Code and `mcp_config.json` for Antigravity, same servers.
 - **Dependencies are declared per plugin.** `dev` depends on `superpowers`
   (`claude-plugins-official`); Antigravity manifests declare none, since
   Antigravity does not install them.

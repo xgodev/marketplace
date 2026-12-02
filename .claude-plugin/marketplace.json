@@ -5,7 +5,7 @@
     "url": "https://github.com/xgodev"
   },
   "metadata": {
-    "description": "The xgodev marketplace: independent plugins for engineering discipline, UI/UX design and skill authoring, for Claude Code and Google Antigravity."
+    "description": "The xgodev marketplace: independent plugins for engineering discipline, UI/UX design, skill authoring and driving the JoVee guitar apps, for Claude Code and Google Antigravity."
   },
   "allowCrossMarketplaceDependenciesOn": [
     "claude-plugins-official"
@@ -56,6 +56,18 @@
         "skills",
         "portability",
         "discipline"
+      ]
+    },
+    {
+      "name": "jovee",
+      "source": "./plugins/jovee",
+      "description": "Drive the JoVee guitar apps (Rig, Studio, Jam, Live, Tone, Lut) from your agent: registers their six MCP servers on install, plus a skill for using them without damaging the live rig.",
+      "category": "productivity",
+      "tags": [
+        "jovee",
+        "guitar",
+        "music",
+        "mcp"
       ]
     }
   ]

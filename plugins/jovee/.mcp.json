@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "jovee-rig": {
+      "type": "http",
+      "url": "http://127.0.0.1:4123"
+    },
+    "jovee-studio": {
+      "type": "http",
+      "url": "http://127.0.0.1:4133"
+    },
+    "jovee-jam": {
+      "type": "http",
+      "url": "http://127.0.0.1:4143"
+    },
+    "jovee-live": {
+      "type": "http",
+      "url": "http://127.0.0.1:4153"
+    },
+    "jovee-tone": {
+      "type": "http",
+      "url": "http://127.0.0.1:4163"
+    },
+    "jovee-lut": {
+      "type": "http",
+      "url": "http://127.0.0.1:4173"
+    }
+  }
+}
