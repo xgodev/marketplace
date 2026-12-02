@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.4.0]
+
+### Changed
+
+- `dev`: in Git Flow a fix comes from `main` (issue #52).
+  - `engineering/git/gitflow.md`: `bug/issue-N` and `hotfix/issue-N` are
+    cut from `main` and merge into `main` (+ tag), then `develop`, then the
+    open `release/vX.Y.Z`. A fix never starts from `develop` or a release
+    branch, and a release branch never holds a fix that `main` and
+    `develop` lack. The old "hotfix merges into the open release instead of
+    `develop`" rule is gone.
+  - `git-flow-guard.sh`: under `gitflow`, `main` now also takes `bug/*`
+    merges; the deny message names it. Test cases added for bug/hotfix into
+    `main` and `develop`, and for a feature into `main` (still denied).
+  - `docs/dev-rules.md`: the guard table lists `bug/*`.
+
 ## [2.3.0]
 
 ### Added

@@ -7,8 +7,8 @@
 # COMMITTED at HEAD of the repo the command targets, so the setup commit
 # that declares it passes.
 #   release-train  main takes release/* and hotfix/* only; no commit on main
-#   gitflow        main takes release/* and hotfix/* only; no commit on main
-#                  or develop
+#   gitflow        main takes release/*, hotfix/* and bug/* only; no commit
+#                  on main or develop
 #   github-flow, gitlab-flow     no commit on main
 #   trunk-based, any other name  not gated
 # In the same .dev-rules.json:
@@ -59,11 +59,12 @@ check_merge() {
   local s; s="$(short "$2")"
   [ -n "$1" ] && [ -n "$s" ] && [ "$s" != "$1" ] || return 0
   case "$fl:$1" in
-    release-train:main|gitflow:main)
+    release-train:main)
       case "$s" in release/*|hotfix/*) return 0 ;; esac
-      local into="the active release/vX.Y.Z (the highest one with no vX.Y.Z tag)"
-      [ "$fl" = gitflow ] && into="develop"
-      deny "\`$1\` takes merges only from release/* and hotfix/*, not \`$s\`. Merge \`$s\` into $into instead." ;;
+      deny "\`$1\` takes merges only from release/* and hotfix/*, not \`$s\`. Merge \`$s\` into the active release/vX.Y.Z (the highest one with no vX.Y.Z tag) instead." ;;
+    gitflow:main)
+      case "$s" in release/*|hotfix/*|bug/*) return 0 ;; esac
+      deny "\`$1\` takes merges only from release/*, hotfix/* and bug/*, not \`$s\`. Merge \`$s\` into develop instead." ;;
   esac
 }
 

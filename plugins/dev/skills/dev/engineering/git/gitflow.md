@@ -10,16 +10,17 @@ a simpler flow (`github-flow`).
 |---|---|---|
 | `main` | -- | nothing; every merge on it is a release, tagged `vX.Y.Z` |
 | `develop` | `main`, once | nothing; the integration branch of the next release |
-| `feature/`, `bug/`, `docs/`, `chore/` + `issue-N` | `develop` | `develop` |
+| `feature/`, `docs/`, `chore/` + `issue-N` | `develop` | `develop` |
 | `release/vX.Y.Z` | `develop`, when it holds what the version ships | `main` (+ tag) and `develop` |
-| `hotfix/issue-N` | `main` | `main` (+ tag) and `develop` -- or the open release branch instead of `develop` |
+| `bug/issue-N`, `hotfix/issue-N` (a fix) | `main` | `main` (+ tag), then `develop`, then the open `release/vX.Y.Z` -- in that order |
 
 - Work lands on `develop`, never on a release branch. A release branch
-  takes only fixes, docs and the version bump while it is stabilized.
+  takes only the version bump, docs, and fix branches already merged into
+  `main` and `develop`.
+- A fix never starts from `develop` or from a release branch, and a
+  release branch never holds a fix that `main` and `develop` lack.
 - Every merge is `--no-ff`, so each branch's commits stay grouped.
-- The version bump is a commit on the release or hotfix branch, before it
+- The version bump is a commit on the release or fix branch, before it
   merges into `main`.
-- A hotfix while a release branch is open merges into that release instead
-  of `develop`; it reaches `develop` when the release does.
 - `Closes #N` fires on a merge into `develop` only when `develop` is the
   repo's default branch; otherwise close by hand.

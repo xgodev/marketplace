@@ -226,7 +226,7 @@ flow passes, and a repo with no declared flow is not gated):
 | Flow | No direct commit on | Merges into `main` allowed from |
 |---|---|---|
 | `release-train` | `main` | `release/*`, `hotfix/*` |
-| `gitflow` | `main`, `develop` | `release/*`, `hotfix/*` (`develop` takes any branch) |
+| `gitflow` | `main`, `develop` | `release/*`, `hotfix/*`, `bug/*` (`develop` takes any branch) |
 | `github-flow`, `gitlab-flow` | `main` | any branch |
 | `trunk-based`, any other name | -- | not gated |
 

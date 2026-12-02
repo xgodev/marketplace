@@ -91,14 +91,23 @@ expect allow "gh pr create --base release" "$R" "gh pr create -B release/v1.4.1 
 expect allow "gh pr create --head release --base main" "$R" "gh pr create --head release/v1.4.1 --base=main --fill"
 git -C "$R" switch -q main
 
-# 6. gitflow: develop integrates features, main takes only release/hotfix.
+# 6. gitflow: develop integrates features; main takes release/* and the fix
+#    branches (bug/*, hotfix/*), which are cut from main and merge into main,
+#    then develop, then the open release.
 R="$SBX/gf"; repo "$R" '{"git_flow": "gitflow"}'
+git -C "$R" branch bug/issue-7
 git -C "$R" switch -q develop
 expect allow "gitflow: feature -> develop" "$R" "git merge --no-ff feature/issue-3"
+expect allow "gitflow: bug -> develop" "$R" "git merge --no-ff bug/issue-7"
 expect deny "gitflow: direct commit on develop" "$R" "git commit -m x"
 git -C "$R" switch -q main
 expect deny "gitflow: develop -> main" "$R" "git merge develop"
+expect deny "gitflow: feature -> main" "$R" "git merge --no-ff feature/issue-3"
 expect allow "gitflow: release -> main" "$R" "git merge --no-ff release/v1.4.1"
+expect allow "gitflow: hotfix -> main" "$R" "git merge --no-ff hotfix/issue-9"
+expect allow "gitflow: bug -> main" "$R" "git merge --no-ff bug/issue-7"
+out="$(run "$R" "git merge --no-ff feature/issue-3")"
+if grep -q 'bug/\*' <<<"$out"; then echo "ok  : gitflow deny names bug/* among the sources main takes"; else echo "FAIL: gitflow deny must name bug/*: $out"; fail=1; fi
 
 # 7. github-flow / gitlab-flow: any branch merges into main, no direct commit.
 for f in github-flow gitlab-flow; do
