@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.2.0]
+
+### Changed
+
+- `dev`: fewer tokens in every session (issue #57).
+  - Each rule group's `Rationalizations` and `Red Flags` moved from
+    `engineering/rules/<group>.md` to `engineering/rules/excuses/<group>.md`,
+    opened before skipping, deferring or arguing with a LAW. The reads every
+    code change makes (`rules.md`, `flow.md`, `design.md`, `quality.md`) went
+    from ~39 KB to ~30 KB. Pressure scenarios on the new layout (bug fix
+    under a demo deadline, keeping an alias on a lead's order, reading a
+    5 GB file into memory) still picked the LAW, and each agent opened the
+    matching excuses file on its own.
+  - The LAW 13 `UserPromptSubmit` hook announces once per session and
+    workspace instead of on every prompt (marker under `$TMPDIR`, keyed on
+    `session_id`; the red-first guard still repeats it on a denied read or
+    edit).
+  - The LAW 42 `SessionStart` reminder (~930 -> ~580 characters) and the
+    `dev` skill description (~840 -> ~570 characters) are shorter, with the
+    same clauses and triggers.
+
 ## [2.1.0]
 
 ### Added

@@ -1,6 +1,6 @@
 ---
 name: dev
-description: "Use when writing, editing, or refactoring code in any language (engineering discipline -- before writing, not after); any work with github.com/xgodev/boost or Go services built on it; Rust work (unsafe, clippy discipline, test shapes); Slint UI work (.slint accessibility, view refresh); Python work (pyproject/uv toolchain, typing, pytest shapes); Java work (Maven/Gradle layout, Spring Boot); UI/UX design done while coding a feature; git branching, merging, releasing and version tags (which branch to cut from or merge into, which git flow a project uses); deciding whether a new feature or idea is worth building before designing it (\"let's build X\", \"a customer asked for Y\"); checking code quality before opening a PR -- \"run quality gate\", \"run QG\", \"check quality\", \"validate before PR\", \"qa before push\"."
+description: "Use when writing, editing or refactoring code in any language, before writing: Go and github.com/xgodev/boost; Rust (unsafe, clippy, test shapes); Slint (.slint accessibility, view refresh); Python (uv, typing, pytest); Java (Maven/Gradle, Spring Boot); UI/UX design while coding; git branches, merges, releases, version tags, which git flow; whether a new feature or idea is worth building (\"let's build X\", \"a customer asked for Y\"); quality before a PR -- \"run quality gate\", \"run QG\", \"check quality\", \"validate before PR\", \"qa before push\"."
 license: MIT
 metadata:
   author: jpfaria
