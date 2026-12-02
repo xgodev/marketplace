@@ -6,7 +6,7 @@ Every plugin of the `xgodev` marketplace is also a Google Antigravity plugin
 `.claude-plugin/plugin.json` (same name, version and description, checked by
 `scripts/check_manifests.sh`), so one clone is the source for both harnesses:
 
-- **Skills** (`dev`, `ux-ui`, `skill-rules`) are loaded directly by Antigravity
+- **Skills** (`dev`, `ux-ui`, `skill-rules`, `jovee`) are loaded directly by Antigravity
   with native progressive disclosure.
 - **Hooks** -- only `dev` ships them. `plugins/dev/hooks.json` routes
   lifecycle events through `plugins/dev/hooks/antigravity-adapter.sh`, which
@@ -16,6 +16,10 @@ Every plugin of the `xgodev` marketplace is also a Google Antigravity plugin
   `.qg-hook.json`) is 100% shared between Claude Code and Antigravity:
   sentinels unlocked in one harness are recognized in the other, and commits in
   either re-arm the guards.
+- **MCP servers** -- only `jovee` ships them, in
+  `plugins/jovee/mcp_config.json` (the plugin-root file Antigravity reads;
+  `{"serverUrl": ...}`, Streamable HTTP), the same six servers as its
+  Claude Code `.mcp.json`.
 - **Dependencies** are a Claude Code feature: Antigravity manifests declare
   none, so `superpowers` is not pulled in there.
 
@@ -31,7 +35,7 @@ Code and Antigravity.
 ### Global (All Projects)
 
 ```bash
-./scripts/install-antigravity.sh              # dev, skill-rules, ux-ui
+./scripts/install-antigravity.sh              # dev, jovee, skill-rules, ux-ui
 ./scripts/install-antigravity.sh dev ux-ui    # only these
 ```
 

@@ -32,6 +32,7 @@ for p in $PLUGINS; do
 done
 chk '[ -f "$L/dev/hooks.json" ] && [ -f "$L/dev/.antigravity-plugin/plugin.json" ]' "dev link exposes Antigravity hooks and manifest"
 chk '[ -f "$L/ux-ui/skills/ux-ui/SKILL.md" ]' "ux-ui link exposes its skill"
+chk '[ -f "$L/jovee/mcp_config.json" ] && [ -f "$L/jovee/skills/jovee/SKILL.md" ]' "jovee link exposes its MCP servers and skill"
 chk 'bash "$INSTALLER" --project "$P" dev 2>&1 | grep -q "already linked"' "re-running is idempotent"
 
 run --uninstall --project "$P" dev

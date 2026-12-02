@@ -1,6 +1,6 @@
 # `jovee` plugin -- design
 
-Status: proposed 2026-11-30, awaiting owner approval.
+Status: approved 2026-11-30, shipped in 2.3.0.
 
 ## Intent
 
@@ -55,19 +55,23 @@ player's live rig.
   `/mcp` once the app is open. The skill says so.
 - Repo rules: two manifests (`.claude-plugin/` and `.antigravity-plugin/`),
   a `marketplace.json` entry, a minor bump of every manifest (new plugin:
-  2.0.0 -> 2.1.0), README + CHANGELOG + CLAUDE.md in the same commit.
+  2.2.0 -> 2.3.0), README + CHANGELOG + CLAUDE.md in the same commit.
   CLAUDE.md's "the plugin knows no consumer project" gets a carve-out:
   `jovee` is the product's own plugin, so it names JoVee.
-- Antigravity: no evidence yet that an Antigravity plugin can declare MCP
-  servers. Verify against its docs; if it cannot, the Antigravity side
-  ships the skill only and the README shows the manual MCP setup.
+- Antigravity: a plugin adds MCP servers in `<plugin-root>/mcp_config.json`
+  (`{"mcpServers": {"<name>": {"serverUrl": "<url>"}}}`; remote servers
+  must be Streamable HTTP -- antigravity.google/docs/mcp). So
+  `plugins/jovee/mcp_config.json` carries the same six servers.
+- The MCP endpoint is the server root (the app mounts the service as the
+  router's fallback); an `initialize` POST to `http://127.0.0.1:4123/`
+  answers with server info.
 
 ## Approaches
 
 1. Skill only: the user adds the MCP servers by hand. One more install
    step for every user.
 2. Skill + bundled MCP connection. Install and it works. **Picked.**
-3. Option 2 plus the workflows of the archived OpenRig plugin
+3. Option 2 plus the workflows of an earlier, archived plugin
    (tone-builder, tone3000-fetch, plugin-author, midi-profile-builder).
    Dropped: the apps do all of it over MCP. The owner first kept only
    MIDI profiles, then dropped them once MIDI Learn and MIDI presets were

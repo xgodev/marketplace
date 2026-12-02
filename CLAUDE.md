@@ -11,12 +11,16 @@ Antigravity:
   dependency.
 - `ux-ui` -- the design skill (catalog + references).
 - `skill-rules` -- the skill-authoring portability skill.
+- `jovee` -- for people who play through the JoVee guitar apps: the six
+  apps' MCP servers (`.mcp.json` / `mcp_config.json`) plus the `jovee`
+  skill for using them safely.
 
 Design, layout and migration: `docs/marketplace/README.md`. The **quality
 gate** is not here: it lives in `xgodev/quality-gate` (per-language Docker
 images on GHCR); `dev` only CONSUMES those images via the `gate.md` skill
 and the PR-gate hook. The plugins ship ONLY what is their own: no
-third-party MCP servers (users who want one add it to their own config).
+third-party MCP servers (users who want one add it to their own config);
+the one MCP exception is `jovee`, whose servers are the JoVee apps' own.
 `tools/token-hygiene/` is a repo tool, not a plugin.
 
 These are hard rules, most of them learned the expensive way in the source
@@ -63,13 +67,15 @@ repos. Read them before changing anything.
   only: never name the owner's other projects in content, commits, chat,
   proposals or follow-ups, and never offer to adopt a change in one of them
   (that happens in that project's own session). A real case becomes a
-  generic example (`site/**`, not "<project>'s site").
+  generic example (`site/**`, not "<project>'s site"). Carve-out: the
+  `jovee` plugin is JoVee's own plugin, so it names JoVee and its apps --
+  and nothing else of the owner's.
 - **ASCII identifiers/commands; `--` not em-dash** in anything new.
 - **Never guess Claude Code plugin specifics.** Verify against
   https://code.claude.com/docs (plugins / plugin-marketplaces /
   plugin-dependencies / hooks) before asserting.
 - **Names are contract.** The plugin names (`dev`, `ux-ui`,
-  `skill-rules`) and the marketplace name `xgodev` do not change without a
+  `skill-rules`, `jovee`) and the marketplace name `xgodev` do not change without a
   documented migration (README + CHANGELOG + a `renames` map in
   `marketplace.json`). A rename maps one name to ONE name (or null), so it
   cannot split a plugin: 2.0.0 shipped `"renames": {"claude-plugin": "dev"}`
@@ -250,6 +256,21 @@ repos. Read them before changing anything.
   from the owner's Go projects (no internal names -- see the proprietary
   rule). The draft of both is shown to the owner in chat first; nothing is
   written to `skills/` until the owner confirms it.
+
+### jovee (`plugins/jovee/`)
+
+- **For JoVee users, not for developing JoVee.** No workflow the apps
+  already run (tone building, TONE3000, plugin authoring, MIDI profiles):
+  the apps expose every command over MCP. Design: `docs/jovee-plugin/`.
+- `.mcp.json` (Claude Code, `{"type": "http", "url": ...}`) and
+  `mcp_config.json` (Antigravity, `{"serverUrl": ...}`) list the same six
+  servers, `jovee-<app>` at `http://127.0.0.1:<port>`; the ports follow the
+  apps' MCP doc (Rig 4123 ... Lut 4173). A port change in the apps changes
+  both files, the skill table and `docs/jovee.md` together.
+- The skill never hardcodes what the app reports at runtime (command
+  lists, paths, catalogs): it points at `tools/list` and the `jovee://`
+  resources. Every product fact in it is checked against the apps' own MCP
+  doc; the private app repository is never linked.
 
 ### skill-rules (`plugins/skill-rules/skills/skill-rules/`)
 

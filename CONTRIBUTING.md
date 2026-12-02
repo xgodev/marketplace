@@ -1,7 +1,7 @@
 # Contributing to the xgodev marketplace
 
 This repo is the `xgodev` plugin marketplace: independent plugins under
-`plugins/` (`dev`, `ux-ui`, `skill-rules`), each for Claude Code and Google
+`plugins/` (`dev`, `ux-ui`, `skill-rules`, `jovee`), each for Claude Code and Google
 Antigravity. It does NOT contain the quality gate -- that lives in
 [`xgodev/quality-gate`](https://github.com/xgodev/quality-gate) and ships as
 Docker images the `dev` plugin consumes. Marketplace rules:
@@ -45,7 +45,8 @@ marketplace/
 |   |                     hooks/ (hooks.json canonical, antigravity-adapter.sh, quality-gate/, dev-rules/, test/),
 |   |                     skills/dev/
 |   |-- ux-ui/            manifests + skills/ux-ui/
-|   `-- skill-rules/      manifests + skills/skill-rules/
+|   |-- skill-rules/      manifests + skills/skill-rules/
+|   `-- jovee/            manifests, .mcp.json + mcp_config.json (JoVee app servers), skills/jovee/
 |-- scripts/            check_manifests.sh, install-antigravity.sh, verify_*, test/
 |-- tools/token-hygiene/  installation audit (repo tool, not a plugin)
 |-- docs/               marketplace/ + per-area docs (quality-gate.md, hooks.md, dev-rules.md, antigravity.md, ...)
