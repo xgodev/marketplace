@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.4.4]
+
+### Changed
+
+- `ux-ui`: on-screen text says it once (issue #48).
+  - `references/visual.md`, new "On-Screen Text -- Say It Once": a
+    caption, heading or section title never repeats the control under it;
+    a caption only names a value field or a group; an action whose icon
+    says it is the icon alone (tooltip + accessible label), outside
+    navigation; text is a label, never a sentence explaining the screen.
+  - `references/critique.md`: the self-critique deletes every text that can
+    go without the screen losing information.
+  - `index.md`: a screen design reads `visual.md` before the first draft
+    and runs the self-critique before delivering.
+
 ## [2.4.3]
 
 ### Changed

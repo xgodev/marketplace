@@ -28,12 +28,16 @@ Stacks: `react`, `nextjs`, `vue`, `svelte`, `astro`, `swiftui`, `react-native`, 
 
 ## Methodology -- judgment (read the leaf)
 
+Drawing or redrawing a screen: read `references/visual.md` (hierarchy,
+on-screen text) before the first draft, and run the self-critique in
+`references/critique.md` before delivering it.
+
 | Context | Reference |
 |---|---|
 | Usability heuristics (NNG) | `references/heuristics.md` |
 | Accessibility / WCAG / inclusive / custom-drawn desktop toolkits | `references/a11y.md` |
 | Design systems / tokens / architecture | `references/design-systems.md` |
-| Visual system (type / color / spacing / hierarchy) | `references/visual.md` |
+| Visual system (type / color / spacing / hierarchy / on-screen text) | `references/visual.md` |
 | Components + code (React / SwiftUI / CSS) | `references/components.md` |
 | Interaction / motion / animation | `references/motion.md` |
 | States (loading / empty / error / skeleton) | `references/states.md` |

@@ -150,6 +150,33 @@ Use a base-4 or base-8 scale for consistent spacing:
 - Squint test: when blurred, the visual structure should remain distinguishable
 - Test hierarchy with grayscale rendering to verify it does not rely solely on color
 
+## On-Screen Text -- Say It Once
+
+Read this before drawing a screen. Every text on it is a label, and a label
+says what no control next to it already says.
+
+- A caption, heading or section title never repeats the control under it.
+  A button labelled "Create room" needs no "New room" caption above it; a
+  card holding one "Room code" field and that button needs no "Room" title.
+  **Why:** a first screen shipped exactly that way was rejected as
+  unprofessional -- the eye reads the same thing twice and the screen looks
+  padded, not designed.
+- A caption earns its place only when it adds what the control does not
+  show: the name of a field whose content is a value (a select showing "My
+  project" needs "Project" above it), or the name of a group of several
+  controls. **Why:** a value alone does not say what it is; a lone button
+  already says what it does.
+- An action whose icon already says it (close, search, copy, delete) is the
+  icon alone, with its name in the tooltip and the accessible label --
+  outside navigation, where icons keep their text labels (Iconography,
+  below). **Why:** the name stays available to whoever needs it without
+  being drawn twice.
+- On-screen text is a label, never a sentence explaining the screen
+  ("Here you can create a room or join one"). **Why:** a screen that needs
+  a paragraph to explain it has a layout problem; the paragraph hides it.
+- The accessibility side of the same fault (two nodes with one name) is in
+  `references/a11y.md`.
+
 ## Elevation and Depth
 
 ### Elevation System
