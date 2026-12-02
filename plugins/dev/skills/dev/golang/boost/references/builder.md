@@ -15,6 +15,11 @@ or `main.go` for what the annotations cover.
 
 ## Canonical example (ships with boost)
 
+- `examples/stock/` -- the complete example app: every boost resource it
+  can use (REST, gRPC, MCP, CloudEvents/NATS function, job, memory/mongo/
+  Oracle datastores, resty client, publisher, jwt), each listed with its
+  file and annotation in its `README.md`. Every service checks the sku
+  first (`entity.ValidSKU`), so no door hands other text to a datastore.
 - `builder/examples/simple/` -- app `api` (REST on `rest` and `admin`, gRPC
   health, the `check_stock` MCP tool on `mcp`, a `stock.Service` implemented by `stock/memory` -- `@Default`,
   `@Middleware(log, prometheus)` -- and `stock/unlimited`, chosen by

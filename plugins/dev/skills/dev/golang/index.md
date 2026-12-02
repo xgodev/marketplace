@@ -69,6 +69,16 @@ type service struct{ repo stock.Repository }
 // @Middleware(log, prometheus)
 func New(repo stock.Repository) reserver.Service { return &service{repo: repo} }
 
+func (s *service) Reserve(ctx context.Context, sku string) error {
+	if err := entity.ValidSKU(sku); err != nil { // NotValid: 400 / InvalidArgument / MCP tool error
+		return err
+	}
+	return s.repo.Take(ctx, sku)
+}
+
+// domain/model/entity/stock.go -- the id's shape lives with the entity
+func ValidSKU(s string) error // NotValid unless 1 to 64 of a-z, 0-9 and -
+
 // domain/repository/stock/repository.go -- several methods, ONE entity
 //go:generate mockery --name Repository --case underscore
 type Repository interface {
@@ -129,6 +139,10 @@ change.
   `cloudevents`), boost factories, or `boost/wrapper/config` -- which
   implementation is wired is not the domain's business. The handler
   converts the request/event DTO to an entity before calling the service.
+  The service checks every id it takes before any repository or client
+  (`entity.Valid<X>` next to the entity, a `NotValid` error), so each door
+  answers 400 / InvalidArgument / an MCP tool error and no other text
+  reaches a datastore.
 - **21** -- Logs via `github.com/xgodev/boost/wrapper/log`; traces/metrics via
   the OpenTelemetry API and boost's per-factory plugins
   (`boost/references/plugins.md`). No package outside the composition root

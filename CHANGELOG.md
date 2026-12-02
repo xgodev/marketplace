@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.4.3]
+
+### Changed
+
+- `dev` boost skill: check ids in the service, `$eq` in mongo filters
+  (issue #35, from boost's `examples/stock`).
+  - Go leaf, Architecture: the example service checks the sku first
+    (`entity.ValidSKU`, a `NotValid` error -> 400 / InvalidArgument / MCP
+    tool error); LAW 20 says every service checks the ids it takes before
+    any repository or client.
+  - `references/factory/mongo.md`: a request value is matched with
+    `bson.M{"_id": bson.M{"$eq": id}}`; CodeQL `go/sql-injection` on such a
+    filter is dismissed as a false positive only once both steps are in.
+  - `references/builder.md`: `examples/stock/` (the complete example app)
+    listed as a canonical example.
+
 ## [2.4.2]
 
 ### Changed

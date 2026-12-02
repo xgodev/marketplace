@@ -35,10 +35,28 @@ Same plugin set on both v1 and v2 (swap the import's version segment):
 | OpenTelemetry | `.../factory/contrib/go.mongodb.org/mongo-driver/v2/plugins/contrib/go.opentelemetry.io/contrib/v0` | `..., contrib.NewOtelMongo().Register)` |
 | Prometheus | `.../factory/contrib/go.mongodb.org/mongo-driver/v2/plugins/contrib/prometheus/client_golang/v1` | `..., prometheus.NewPrometheus().Register)` |
 
+## Filters on a request value
+
+The id reaching a datastore was already checked by the domain service
+(the Go leaf, Architecture: `entity.Valid<X>`, a `NotValid` error).
+The filter still matches it with an explicit `$eq`:
+
+```go
+err := d.coll.FindOne(ctx, bson.M{"_id": bson.M{"$eq": sku}}).Decode(&doc)
+```
+
+CodeQL `go/sql-injection` flags a request value going into a mongo filter
+and keeps flagging it after both steps -- Go has no string sanitizer it
+recognizes for Mongo. With the service check and `$eq` in place, dismiss the
+alert as a false positive pointing at the change that added them; without
+them, it is a real finding.
+
 ## Red flags
 
 | Red flag | Fix |
 |---|---|
 | `mongo.Connect(ctx, ...)` directly from upstream SDK | `mongofact.NewConn(ctx)` |
+| `bson.M{"_id": id}` with a value from a request | `bson.M{"_id": bson.M{"$eq": id}}`, after the service checked `id` |
+| CodeQL `go/sql-injection` dismissed with no service check and no `$eq` | Add both first; only then dismiss as false positive |
 | URI via `os.Getenv` | `BOOST_FACTORY_MONGO_*` |
 | `defer conn.Close(ctx)` | `*Conn` has no `Close` -- it exposes `ClientOptions`, `Client`, `Database`, `Options`, `Plugins` only |
