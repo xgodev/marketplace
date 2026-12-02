@@ -6,6 +6,10 @@
 # The mode is per workspace (issue #26): the session cwd's .solvers/<name>/,
 # else the project root. A root session never gets told to put sentinels in
 # the root while .solvers/ workspaces exist.
+# Once per session and workspace (issue #57): the instruction stays in the
+# context, so re-injecting it on every prompt only spends tokens; the
+# red-first guard repeats it when a locked read/edit is denied. The marker
+# lives under $TMPDIR, never in the repo. No session_id -> every prompt.
 # Context only -- this hook never blocks anything.
 set -euo pipefail
 
@@ -21,6 +25,14 @@ ws="$(dr_workspace "${cwd:-$proj}")"
 dr_sentinel "$ws" .mode-feature && exit 0
 dr_sentinel "$ws" .red-first-unlocked && exit 0
 
+sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'A-Za-z0-9_-' || true)"
+mark=""
+if [ -n "$sid" ]; then
+  key="$(printf '%s' "$ws" | cksum | cut -d' ' -f1)"
+  mark="${TMPDIR:-/tmp}"; mark="${mark%/}/dev-rules-$(id -u)/mode-prompted/$key-$sid"
+  [ -f "$mark" ] && exit 0
+fi
+
 if [ "$ws" != "$proj" ]; then
   at="${ws#"$proj"/}/.dev-rules"
 elif ls -d "$proj"/.solvers/*/ >/dev/null 2>&1; then
@@ -30,3 +42,4 @@ else
 fi
 
 jq -n --arg at "$at" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:("dev-rules LAW 13 -- no mode is set for this cycle. Before reading or editing production code, ask the user which flow applies: (a) BUG: write the failing test from the INTENDED behavior FIRST (reading the buggy code first contaminates the oracle), see it RED, then touch \($at)/.red-first-unlocked; (b) FEATURE/IMPROVEMENT: brainstorm, then touch \($at)/.mode-feature; (c) the dev may DISABLE the gates: touch .dev-rules/.off or relaunch with DEV_RULES_OFF=1. Sentinels are per workspace: create them in the workspace you will work in (the .solvers/<name>/ clone, or the root when no clone is used). Pure Q&A/docs work needs no mode.")}}'
+[ -z "$mark" ] || { mkdir -p "${mark%/*}" && : >"$mark"; } 2>/dev/null || true

@@ -125,25 +125,8 @@ CWE entries that are its concrete failures.
    path, errors and interruptions included. CWE-636, CWE-460, CWE-459,
    CWE-754, CWE-1188.
 
-## Rationalizations -- and the reality
+## Excuses and red flags
 
-Populated from real subagent output (RED phase). If you catch yourself
-forming one of these, you are about to violate the LAW. Stop.
-
-| Excuse (verbatim pattern) | Reality |
-|---|---|
-| "Reuse what exists / follow the existing pattern -- it works fine in production" | "Works in production" proves the old input fit; it says nothing about the new one. The reused helper is checked against this list BEFORE reuse (LAW 40); a defect found there is not a pattern. |
-| "That is about 700 MB of RAM" -- stated, then kept | Naming a cost that grows with the input and keeping it is the violation (CWE-770), not a disclosed trade-off. Bound it. |
-| "I want to try it tonight / keep it simple" | The bounded version is the same size of code -- a stream is one loop. A deadline does not remove a characteristic. |
-| "CWE is a security list, this is not a security change" | CWE covers reliability, efficiency and maintainability too -- that is what the CISQ view (ISO/IEC 5055) is. |
-| "Not applicable" with no reason | Every characteristic gets a target or an observable reason. "N/a" without one is a skipped check. |
-
-## Red Flags -- STOP
-
-- "Read it all into memory, it is simpler" -> item 2 (CWE-400, CWE-770).
-- "Same pattern as the existing code" without checking that code -> LAW 40.
-- "It costs N MB / N seconds, acceptable" -> item 2, capacity: bound it.
-- "Performance is a later optimization" -> item 2 is a characteristic,
-  not an optimization.
-- "No timeout needed, that service is fast" -> item 5 (CWE-1088).
-- "I'll restore the device / mode / flag later" -> item 9 (CWE-460).
+The excuses agents use to dodge these LAWs, and the thoughts that mean
+you are mid-violation, are in `excuses/quality.md`. Open it before you skip,
+defer or argue with any LAW here, and when anyone pushes you to.

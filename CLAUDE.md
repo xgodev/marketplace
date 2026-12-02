@@ -234,11 +234,14 @@ repos. Read them before changing anything.
   languages, stores or brokers (LAWs 31, 32, 34) is NOT a language-specific rule: the
   choice is made before any language leaf loads, so it stays agnostic-side.
 - **`engineering/rules.md` is an index; the rules live in groups.** One
-  line per rule there, the full text + rationalizations + red flags in
-  its group file under `engineering/rules/` (flow, design, quality,
-  testing, errors, architecture). A new LAW takes the next global number (the
-  language leaves cite by number -- never renumber), lands in one group,
-  and gets its index line in the same commit.
+  line per rule there, the full text in its group file under
+  `engineering/rules/` (flow, design, quality, testing, errors,
+  architecture), and that group's rationalizations + red flags in
+  `engineering/rules/excuses/<group>.md` -- opened on demand, so the
+  every-change reads (flow, design, quality) stay small (issue #57). A new
+  LAW takes the next global number (the language leaves cite by number --
+  never renumber), lands in one group, its excuses in that group's
+  excuses file, and gets its index line in the same commit.
 - **Macro rules land in two places, owner-approved.** A cross-language rule
   the owner states (e.g. single responsibility) becomes a LAW in
   `engineering/rules/` saying WHAT (agnostic wording only -- no Go

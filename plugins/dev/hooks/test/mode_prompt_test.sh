@@ -6,6 +6,7 @@ set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/../dev-rules/mode-prompt.sh"
 SBX="$(mktemp -d)"; export CLAUDE_PROJECT_DIR="$SBX"
+export TMPDIR="$SBX/tmp"; mkdir -p "$TMPDIR"   # once-per-session markers land here
 trap 'rm -rf "$SBX"' EXIT
 fail=0
 PROMPT='{"hook_event_name":"UserPromptSubmit","prompt":"fix the crash in the parser"}'
@@ -65,6 +66,25 @@ else
   echo "FAIL: root session with workspaces must not suggest root sentinels"; fail=1
 fi
 rm -rf "$SBX/.solvers"
+
+# 6. Issue #57: announced ONCE per session (and workspace), not on every
+# prompt. Same session_id again -> silent; another session -> announced; no
+# session_id in the payload -> announced every time (nothing to key on).
+reset; rm -rf "$TMPDIR"/*
+ps() { printf '{"hook_event_name":"UserPromptSubmit","session_id":"%s","cwd":"%s","prompt":"x"}' "$1" "$2"; }
+out="$(ps s1 "$SBX" | bash "$HOOK")"
+if announces "$out"; then echo "ok  : session s1 first prompt -> announced"; else echo "FAIL: first prompt of a session must announce"; fail=1; fi
+out="$(ps s1 "$SBX" | bash "$HOOK")"
+if [ -z "$out" ]; then echo "ok  : session s1 second prompt -> silent"; else echo "FAIL: second prompt of the same session must be silent"; fail=1; fi
+out="$(ps s2 "$SBX" | bash "$HOOK")"
+if announces "$out"; then echo "ok  : session s2 -> announced"; else echo "FAIL: a new session must announce"; fail=1; fi
+mkdir -p "$SBX/.solvers/C"
+out="$(ps s1 "$SBX/.solvers/C" | bash "$HOOK")"
+if announces "$out" && grep -q '.solvers/C/.dev-rules/' <<<"$out"; then echo "ok  : session s1 in another workspace -> announced"; else echo "FAIL: same session in another workspace must announce for it"; fail=1; fi
+rm -rf "$SBX/.solvers"
+out1="$(run_hook)"; out2="$(run_hook)"
+if announces "$out1" && announces "$out2"; then echo "ok  : no session_id -> announced every time"; else echo "FAIL: without session_id every prompt must announce"; fail=1; fi
+if [ ! -e "$SBX/.dev-rules" ]; then echo "ok  : no marker written inside the repo"; else echo "FAIL: the once-per-session marker must not create .dev-rules/ in the repo"; fail=1; fi
 
 # 4. Malformed stdin must not crash or block.
 printf '%s' 'not-json' | bash "$HOOK" >/dev/null 2>&1; rc=$?

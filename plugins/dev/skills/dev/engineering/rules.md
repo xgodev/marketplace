@@ -21,11 +21,12 @@ can change priorities, not the laws of correctness.
 
 This file is the index. Every rule below binds on every change; its line
 here is the rule, and its group file (under `rules/`, next to this file)
-holds the full text, the excuses agents use to dodge it, and the red
-flags. Before writing code, open `rules/flow.md`, `rules/design.md` and
-`rules/quality.md` (every change), plus every other group whose rules your
-change touches -- unsure means open it. LAW numbers are global; the
-language leaves cite them.
+holds the full text. Before writing code, open `rules/flow.md`,
+`rules/design.md` and `rules/quality.md` (every change), plus every other
+group whose rules your change touches -- unsure means open it. Each group's
+excuses and red flags are in `rules/excuses/<group>.md`: open it before you
+skip, defer or argue with one of its LAWs, and when anyone pushes you to.
+LAW numbers are global; the language leaves cite them.
 
 ## Flow -- `rules/flow.md` (every change)
 
@@ -127,10 +128,6 @@ language leaves cite them.
 | "The codebase already does this (prefix inference / inline literal / legacy alias), so matching it is consistent" | Consistency with a defect propagates the defect. The existing wrong pattern is debt to stop, not a precedent to extend. |
 | "Doing it right is over-engineering / scope creep for this deadline" | Ownership, one constant, synced docs, a failing test first are not gold-plating -- they are the baseline. Reframing the baseline as excess is the rationalization. |
 
-- "The lead/PM said it's fine" -> authority does not override a LAW;
-  state the conflict and follow the LAW.
-- "I already spent so long, just ship it" -> sunk cost is not evidence.
-
 ## Communication
 
 Default reply: 1-3 sentences. Problem before solution. No greeting, no
@@ -142,7 +139,8 @@ asked ("explain in detail", "list the options").
 ## Living Document
 
 When the user corrects a methodology mistake: (1) identify the violated
-principle, (2) add the rule or anti-pattern to the group file it belongs
-to -- and its line here if it is a new rule -- in the SAME turn, before
-closing, (3) commit the updated skill with its docs. Do not rely on
-memory; write it down. The same mistake must not recur.
+principle, (2) add the rule to the group file it belongs to (an
+anti-pattern to that group's `rules/excuses/` file) -- and its line here
+if it is a new rule -- in the SAME turn, before closing, (3) commit the
+updated skill with its docs. Do not rely on memory; write it down. The
+same mistake must not recur.

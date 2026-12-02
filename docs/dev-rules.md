@@ -93,10 +93,14 @@ like file reads: a directory that can contain files matching a
 production glob counts as production (issue #6).
 
 **Start of a cycle:** while no mode is chosen, a `UserPromptSubmit`
-hook announces LAW 13 on every prompt (ask the user: bug vs feature vs
-disable) so the gate engages before the first production read, not at
-it. It goes silent as soon as a sentinel exists and under the kill
-switches; it never blocks.
+hook announces LAW 13 (ask the user: bug vs feature vs disable) so the
+gate engages before the first production read, not at it. It announces
+once per session and workspace -- the instruction stays in the context,
+and the red-first guard repeats it on a denied read or edit -- keyed on
+the hook's `session_id` with a marker under `$TMPDIR` (never in the
+repo); a payload without `session_id` gets it on every prompt. It goes
+silent as soon as a sentinel exists and under the kill switches; it
+never blocks.
 
 **Bug flow:** brainstorm with the user -> write the failing test (allowed) ->
 see it RED -> `touch .dev-rules/.red-first-unlocked` -> read code and fix.
