@@ -122,6 +122,21 @@ LAW numbers are global; the language leaves cite them.
 - LAW 35 -- Observable by default: traces, metrics, APM, logs everywhere.
 - LAW 36 -- Everything behind a feature flag.
 
+## Debugging -- `rules/debugging.md` (a bug or fault whose cause is unknown)
+
+- LAW 44 -- Measure after the first wrong hypothesis; never state a
+  runtime value you did not observe.
+- LAW 45 -- Capture the broken state before analysis; start a rolling
+  recorder at the first report of an intermittent fault.
+- LAW 46 -- Hypotheses live on the issue: CONFIRMED, REFUTED, OPEN.
+- LAW 47 -- Fixed means a test reproduces the measured symptom.
+- LAW 48 -- A cure (restart, reconnect, rebuild) is not a fix.
+- LAW 49 -- A test asserts; the human does not confirm by ear or eye.
+- LAW 50 -- Rule out other sessions and processes before blaming a
+  regression.
+- LAW 51 -- Real-time threads are observed from outside, with atomic
+  counters.
+
 ## Excuses that dodge every group
 
 | Excuse (verbatim pattern) | Reality |

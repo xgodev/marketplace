@@ -7,7 +7,8 @@ measure (data ownership, zero coupling, single source of truth, RED-first
 TDD, docs-synced commits, every exported unit documenting its contract,
 technical docs with text diagrams kept in the repo, honest failure,
 verify-before-done, measure each phase before optimizing, safe file
-splits, concurrency-first design, 100% test coverage) and the architecture LAWs
+splits, concurrency-first design, 100% test coverage, debugging by
+measurement -- LAWs 44-51) and the architecture LAWs
 19-36 (platform before
 code, three layers, no vendor binding, contract alone with implementations
 apart, inversion of control, one public method per handler/service,
@@ -16,9 +17,9 @@ contract first, the ecosystem's standard layout, the market framework,
 the language and the store chosen by the problem, many protocols over one
 service, messaging as a contract with the broker proposed, observable by
 default, everything behind a feature flag). `plugins/dev/skills/dev/engineering/rules.md` is the index (one line
-per rule, which group to open); the full rules live in six groups under
+per rule, which group to open); the full rules live in seven groups under
 `plugins/dev/skills/dev/engineering/rules/` (flow, design, quality, testing, errors,
-architecture). The quality group (LAW 40) adopts the ISO/IEC 25010
+architecture, debugging). The quality group (LAW 40) adopts the ISO/IEC 25010
 product quality model as the checklist every change answers, with CWE
 entries as the concrete defects to rule out under each characteristic. Those say WHAT; each language leaf
 (`plugins/dev/skills/dev/golang/index.md`, ...) says HOW in that language.

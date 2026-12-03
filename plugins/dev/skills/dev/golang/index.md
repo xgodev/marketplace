@@ -387,6 +387,34 @@ log.FromContext(ctx).WithFields(log.Fields{
 }).Info("run timed")
 ```
 
+## Debugging (LAWs 45, 51)
+
+- Capture first (LAW 45): a service exposes `net/http/pprof` on its admin
+  port, so a hang is captured live with
+  `curl -s localhost:<admin-port>/debug/pprof/goroutine?debug=2 > dump.txt`
+  before any restart. Without pprof, `kill -QUIT <pid>` prints every
+  goroutine's stack to stderr -- and exits the process, so it is the last
+  thing you do to it.
+- A hot path is observed with `sync/atomic` counters it only increments;
+  another goroutine reads and reports them (LAW 51):
+
+```go
+var underruns atomic.Int64 // hot path: underruns.Add(1) -- no log, no lock
+
+go func() { // reporter, off the hot path, stops with ctx
+	t := time.NewTicker(time.Second)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			log.FromContext(ctx).WithFields(log.Fields{"underruns": underruns.Load()}).Info("rt stats")
+		}
+	}
+}()
+```
+
 ## Quality (LAW 40)
 
 - Unsized input is streamed: `io.Reader` + `io.Copy`, `bufio.Scanner`

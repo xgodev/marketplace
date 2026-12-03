@@ -242,7 +242,7 @@ repos. Read them before changing anything.
 - **`engineering/rules.md` is an index; the rules live in groups.** One
   line per rule there, the full text in its group file under
   `engineering/rules/` (flow, design, quality, testing, errors,
-  architecture), and that group's rationalizations + red flags in
+  architecture, debugging), and that group's rationalizations + red flags in
   `engineering/rules/excuses/<group>.md` -- opened on demand, so the
   every-change reads (flow, design, quality) stay small (issue #57). A new
   LAW takes the next global number (the language leaves cite by number --

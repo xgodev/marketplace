@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.6.0]
+
+### Added
+
+- `dev`: new debugging group, `engineering/rules/debugging.md` with its
+  excuses file -- LAWs 44-51: measure after the first wrong hypothesis,
+  capture the broken state before analysis, hypotheses recorded on the
+  issue (CONFIRMED / REFUTED / OPEN), fixed only when a test reproduces
+  the measured symptom, a restart is not a fix, a test asserts instead of
+  the human's ear or eye, rule out other sessions before blaming a
+  regression, real-time threads observed with atomic counters (issue #62).
+- `dev`: Go leaf -- pprof goroutine dump / SIGQUIT capture and atomic
+  counters (LAWs 45, 51); Rust leaf -- atomic counters on real-time
+  threads (LAW 51).
+
 ## [2.5.1]
 
 ### Changed

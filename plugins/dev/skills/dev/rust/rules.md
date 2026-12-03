@@ -54,6 +54,22 @@ each role, and keeping views in sync with the data they show.
   `JoinHandle::join`/`.await`, a `Condvar`, a channel, `Notify`, or a
   bounded readiness poll with a deadline.
 
+## Real-time threads (LAW 51)
+
+- On an audio callback or any real-time thread: no `println!`, no `log`
+  or `tracing` macro, no `Mutex`, no allocation. Count with an atomic the
+  thread only increments, and read it from another thread:
+
+```rust
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static XRUNS: AtomicU64 = AtomicU64::new(0);
+// in the callback:
+XRUNS.fetch_add(1, Ordering::Relaxed);
+// in a reporter thread, once a second:
+let n = XRUNS.load(Ordering::Relaxed);
+```
+
 ## Splitting a file (One Responsibility Per File, Safe Refactoring)
 
 - A function `clippy::too_many_lines` or `clippy::cognitive_complexity`
