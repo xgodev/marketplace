@@ -162,6 +162,7 @@ the one the call targets -- and never unlocks or re-arms another:
   "test_globs": ["**/*_test.*", "**/tests/**", "**/*.spec.*"],
   "main_folder_guard": false,
   "line_cap_guard": true,
+  "skill_gate": true,
   "line_cap_default": 500,
   "line_caps": { ".go": 600, ".ts": 400 },
   "git_flow": "release-train",
@@ -191,7 +192,7 @@ simply disable the gates:
 | `"enabled": false` | the project | in `.dev-rules.json` |
 
 They disable the RED-first guard (read and edit), the main-folder guard, the
-line-cap guard and the git-flow guard together, and silence the mode-prompt,
+line-cap guard, the skill gate and the git-flow guard together, and silence the mode-prompt,
 issue-comment, push-after-commit and unrelated-work reminders.
 
 ### main-folder guard (opt-in)
@@ -280,6 +281,24 @@ a self-contained brief, titled `TYPE - #N title`. The rule is in context
 before the first unrelated finding, not only once the dev skill is read.
 Context only -- it never denies anything, and it is silent outside git
 repos and under the kill switches.
+
+### skill gate (on by default)
+
+Denies writing a CODE file while the session has not invoked the `dev`
+skill. Code is decided by extension (`.go .rs .slint .py .java .kt .kts
+.scala .groovy .ts .tsx .js .jsx .mjs .cjs .c .h .cc .cpp .cxx .hpp .cs
+.swift .rb .php .dart .lua .ex .exs .vue .svelte`; test files included).
+Writes it sees: `Edit`, `Write`, `MultiEdit`, and a `Bash` command that
+writes the file (a `>`/`>>` redirect, `tee`, `sed -i`/`perl -i`, the target
+of `cp`/`mv`/`install`/`ln`, `dd of=`). It reads the hook input's
+`transcript_path` and looks for a `Skill` tool call with skill `dev:dev`
+(or the user's `/dev:dev` command); a mention in prose does not count. The
+deny tells the agent to invoke `dev:dev`, read `engineering/rules.md` and
+the leaf its door table routes the language to, then retry. Bug and feature
+work alike: no `.dev-rules/` sentinel (`.mode-feature`,
+`.red-first-unlocked`) unlocks it. Fails open with a warning when `jq` or a
+readable transcript is missing (Antigravity sends no `transcript_path`, so
+there it only warns). Disable per repo with `"skill_gate": false`.
 
 ### line-cap guard (on by default)
 

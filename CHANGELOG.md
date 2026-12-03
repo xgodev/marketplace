@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.7.0]
+
+### Added
+
+- `dev`: skill gate hook (`hooks/dev-rules/skill-gate.sh`, PreToolUse on
+  Edit|Write|MultiEdit|Bash) -- denies writing a code file (`.go`, `.rs`,
+  `.slint`, `.py`, `.java`, `.kt`, `.ts`, `.js`, ...) until the session has
+  invoked the `dev:dev` skill, read from the hook's `transcript_path`. Bug
+  and feature work alike: `.mode-feature` does not unlock it. Opt-out per
+  repo with `"skill_gate": false` in `.dev-rules.json`; fails open without
+  `jq` or a readable transcript (issue #65).
+
 ## [2.6.0]
 
 ### Added
