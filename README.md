@@ -48,7 +48,9 @@ Google Antigravity. Install only the ones you use.
     service framework, plus Go language discipline.
   - **Rust** (with Slint UI accessibility and view refresh), **Python** and
     **Java** discipline.
-  - **Hooks** -- RED-first enforcement, main-folder and line-cap guards, a
+  - **Hooks** -- RED-first enforcement, a skill gate that denies writing
+    a code file before the session invoked the `dev` skill, main-folder and
+    line-cap guards, a
     git-flow guard that denies a direct commit or an out-of-flow merge on
     the branches the declared flow protects, reminders, and the PR gate.
   - **Dependency: [`superpowers`](https://github.com/obra/superpowers)** --
@@ -183,7 +185,7 @@ Installing only the plugins you use drops the others' lines.
 | `skill-rules` skill description | ~40 tokens | every session with `skill-rules` |
 | `jovee` skill description | ~70 tokens | every session with `jovee` |
 | `dev` router SKILL.md + the leaf it routes to | 0 | only when the skill fires |
-| Hooks (PR gate, RED-first, main-folder, line-cap, git-flow, issue reminder, mode prompt) | 0 | never (run as processes) |
+| Hooks (PR gate, RED-first, skill gate, main-folder, line-cap, git-flow, issue reminder, mode prompt) | 0 | never (run as processes) |
 | MCP servers (`jovee` only: one per JoVee app) | tool names of each app that is open (tool search, the Claude Code default) | a tool's definition when it is used |
 
 ## Token hygiene
@@ -238,4 +240,4 @@ images. See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 MIT -- see [LICENSE](LICENSE).
 
-- Version: 2.6.0
+- Version: 2.7.0

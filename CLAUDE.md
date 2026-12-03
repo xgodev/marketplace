@@ -224,6 +224,9 @@ repos. Read them before changing anything.
   `.solvers/<name>/` or root the call targets -- issue #26). Behavior
   and per-repo opt-out are documented in `docs/dev-rules.md` -- keep code
   and doc in lockstep.
+- The skill gate (`skill-gate.sh`, issue #65) denies writing a code file
+  until the session transcript shows a `Skill` call with `dev:dev`; no
+  sentinel unlocks it, only the kill switches or `"skill_gate": false`.
 - Hook changes require running `plugins/dev/hooks/test/*.sh` (all green) before commit.
 
 ### dev skill leaves (`plugins/dev/skills/dev/`)
