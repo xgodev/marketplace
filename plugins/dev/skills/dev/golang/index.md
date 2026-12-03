@@ -333,12 +333,59 @@ change.
 - `unsafe.Pointer` and `//go:linkname` carry the written invariant that
   makes them sound, same as any safety escape.
 
-## Concurrency (LAW 12)
+## Splitting a file (One Responsibility Per File, Safe Refactoring)
+
+- A function `funlen` or `gocognit` (golangci-lint) flags is split into
+  named functions, each with its own test -- never moved whole into a new
+  file.
+- A type or func moved to another package: every importer in the
+  repository changes its import in the same commit. An alias at the old
+  path (`type Order = orders.Order`, `var NewOrder = orders.NewOrder`, with
+  a `// Deprecated: use orders.Order.` line) stays only for importers
+  outside the repository. Verify from the module root with
+  `go build ./... && go vet ./... && go test ./...` -- in a `go.work`
+  workspace, in every module it lists -- never `go test ./thatpkg/`.
+- Test code lives in `_test.go` files, which `go build` never compiles. A
+  helper moved out of one into a plain `.go` file ships in the binary; a
+  helper several packages' tests share goes in its own package, imported
+  only from `_test.go` files. A file under a build tag keeps its
+  `//go:build` line at the top after the split.
+
+## Concurrency (LAWs 12, 17)
 
 - Independent work items get a bounded worker pool (`errgroup` with
   `SetLimit`, or channel-fed workers) from line one, concurrent by
   default. Shared state is either owned by one goroutine (channels) or
   guarded -- run `-race` in tests always.
+- Batches sent to a target are paced by that limit and the batch size,
+  never by a `time.Sleep` in the loop (LAW 17); a retry follows the
+  target's own answer. A pause the target needs stays only with its
+  measured number and `items / batch x pause` in the comment next to it.
+
+```go
+g, ctx := errgroup.WithContext(ctx)
+g.SetLimit(8) // batches in flight at once -- not a sleep between them
+for _, b := range batches {
+	g.Go(func() error { return pub.Publish(ctx, b) })
+}
+return g.Wait()
+```
+
+## Performance (LAW 43)
+
+- Each phase of the slow path is timed with `time.Since` and the run ends
+  with one log line holding every phase, so the next change targets the
+  biggest number:
+
+```go
+t := time.Now()
+rows, err := r.pending(ctx)
+query := time.Since(t)
+// ... publish, mark, each timed the same way
+log.FromContext(ctx).WithFields(log.Fields{
+	"query": query.String(), "publish": publish.String(), "mark": mark.String(),
+}).Info("run timed")
+```
 
 ## Quality (LAW 40)
 

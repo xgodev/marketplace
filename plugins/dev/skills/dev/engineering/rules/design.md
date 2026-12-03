@@ -43,6 +43,22 @@ Rust, shell, anything.
 - **Safe Refactoring** -- One concern per commit. After changing a
   struct/signature, update ALL constructors and callers in the same
   change. Verify before commit -- do not mix a refactor with a feature.
+  Moving an exported symbol to another module changes its public path:
+  every caller in the repository -- other packages included -- is fixed
+  in the same commit, or the old module re-exports the symbol, either as
+  its public face (a module split behind its entrypoint) or for
+  consumers outside the repository until they move. A re-export kept only
+  to avoid fixing callers in the repository is a legacy alias (No Trash).
+  The verification follows the symbol's reach: a change to a shared or
+  exported symbol is built and tested across the whole project (every
+  package, module or workspace member), never only the package that
+  changed -- the moved symbol still resolves there while a consumer
+  elsewhere no longer compiles. After a file split, every test module and
+  test helper is still behind its test-only gate (the test-file
+  convention, build tag or conditional-compile marker): a move by line
+  range that drops the gate puts test code in the production build with
+  no error, and the warnings it causes point at the test file, not at
+  the split.
 - **One Responsibility Per File (small units, parallel-safe)** -- If you
   describe a file with "and", it does too much. Module entrypoints are
   re-exports only. A match/switch/if chain that grows with every new case
@@ -51,6 +67,11 @@ Rust, shell, anything.
   purpose -- not for aesthetics, so multiple agents and developers can work
   on different units at once with minimal merge conflict. A god file is a
   serialization point. The public-method budget per unit is LAW 24.
+  A function that does several things is a defect wherever it lives:
+  moving a large function unchanged into its own file lowers the old
+  file's line count and splits nothing. The split extracts cohesive
+  parts, each named and testable on its own; a new file holding one giant
+  function has not been split.
 - **Library before custom (do not reinvent the wheel)** -- Before writing
   N lines, search if a well-maintained library already solves the problem.
   If a battle-tested lib makes the code smaller, clearer, and removes a

@@ -18,6 +18,7 @@ one of these, you are about to violate a rule. Stop.
 | "This test fails for a known reason, ignore it for now and track it" | `ignore` IS untracking (LAW 15, LAW 5): CI never runs it again and the regression is ratified. Put it on the xfail list that fails the build when it starts passing. |
 | "The rules set no fixed number; the target is the gate's no-drop margin" / "test the happy path only" | A baseline agent set exactly this target. The target is 100%, error paths and both flag states included (LAW 37); the gate's margin only catches a regression. |
 | "A short sleep here makes the test stable" | It makes the test stable on THIS machine at THIS load (LAW 17). Wait on the condition with a deadline; a sleep that "works" is a race you scheduled to lose later, slower. |
+| "A pause between batches keeps us from flooding the target" | A fixed pause is not flow control (LAW 17): a concurrency limit, the batch size or the target's own answer is. A real case slept 43 of its 45 minutes. A pause the target truly needs comes from a measurement, with `items / batch size x pause` written next to it. |
 
 ## Red Flags -- STOP
 
@@ -35,6 +36,9 @@ First-person thoughts that mean you are mid-violation. Each maps to the rule it 
   a previous run" -> LAW 15 (a test loosened to stay green is a lie).
 - "sleep 100ms so the other thread finishes first" -> LAW 17 (wait on the
   condition with a deadline, never on the clock).
+- "sleep 1s between batches to be gentle with the target" -> LAW 17 (limit
+  concurrency or size the batch; a pause that stays is measured and its
+  total cost is written next to it).
 - "Happy path is enough" / "coverage just must not drop" / "this branch is
   too hard to reach" -> LAW 37 (100%; inject the boundary that makes it
   reachable).

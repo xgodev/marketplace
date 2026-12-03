@@ -18,6 +18,10 @@ one of these, you are about to violate a rule. Stop.
 | "The code is self-documenting, skip comments" / "a name that needs a comment is the wrong name" | A baseline agent found the Naming line read as backing exactly this. Naming governs names; a contract doc says what no name can -- error kinds, side effects, partial failure, invariants (LAW 38). |
 | "Docs and diagrams are a follow-up, nobody reads them anyway" / "no rule names diagrams, so the new flow needs none" | The next reader is an agent that codes against the doc and the diagram as written. A new flow gets its diagram, a changed flow its updated one, in the same commit (LAWs 2, 39). |
 | "Splitting into more files is over-engineering for this size" | Small units are not for aesthetics; they are how multiple agents/devs work in parallel without stepping on each other. A god file is a serialization point. |
+| "I split the god file by moving the big function into its own module" | Relocating a monolith does not decompose it -- the line count moved, the complexity did not (One Responsibility Per File). Extract cohesive named parts, each testable on its own. |
+| "The package I changed builds, so the split is done" | A moved shared symbol still resolves locally while a consumer in another package breaks (Safe Refactoring). Build and test the whole project. |
+| "I moved it; callers can update their imports later" | A changed public path is a breaking change now (Safe Refactoring). Fix every caller in the repository in this commit; a re-export stays only as the module's public face or for consumers outside the repository. |
+| "Tests pass and it builds, so the split is fine" | A move by line range can drop the test-only gate and ship test code in the production build with no error (Safe Refactoring). Check that every test module is still gated. |
 
 ## Red Flags -- STOP
 
@@ -39,3 +43,11 @@ First-person thoughts that mean you are mid-violation. Each maps to the rule it 
   side effects, invariants).
 - "I'll draw the diagram after the PR" / "the old diagram is close
   enough" -> LAW 39 (the diagram moves with the code).
+- "I'll move this function to its own file, that fixes the size" -> One
+  Responsibility Per File (extract named parts; relocating splits
+  nothing).
+- "Build just the package I touched, it's faster" -> Safe Refactoring (a
+  shared or exported symbol is verified across the whole project).
+- "I'll cut the end of the file by line range" -> Safe Refactoring (check
+  that the test-only gate came along and test code stays out of the
+  production build).

@@ -17,7 +17,7 @@ Google Antigravity. Install only the ones you use.
   - **dev-rules** -- macro, language-agnostic engineering discipline
     (data ownership, zero coupling, RED-first TDD, 100% coverage,
     docs-synced commits, documented contracts, in-repo docs with diagrams,
-    verify-before-done), the ISO/IEC 25010 quality characteristics checked
+    verify-before-done, measure-before-optimizing), the ISO/IEC 25010 quality characteristics checked
     against their CWE defect entries on every change, plus the architecture
     LAWs (platform first, layers, interfaces, IoC, one responsibility,
     configuration, statelessness, lifecycle, contract first, standard
@@ -238,4 +238,4 @@ images. See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 MIT -- see [LICENSE](LICENSE).
 
-- Version: 2.4.5
+- Version: 2.5.0

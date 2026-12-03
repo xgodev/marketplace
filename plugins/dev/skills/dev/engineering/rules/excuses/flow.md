@@ -19,6 +19,7 @@ one of these, you are about to violate a rule. Stop.
 | "The user said I can only create issues when told to, so I won't bring up an issue at all" | The rule forbids creating, not proposing. A baseline agent read it as "don't even suggest one" and left the finding with no path forward. The one-line proposal is how the user gets to tell you (LAW 42). |
 | "The user only said 'open it', so I'll create the issue and merely offer the session" | The yes answers what was proposed; a disclosure that named no issue and no session got an ambiguous yes. Propose both in one line from the start, and the yes covers both (LAW 42). |
 | "I'll start on my default (GitHub Flow, squash, rebase to update) while I wait for the answer -- if they pick another flow I just change the PR target" | The base branch, the branch name and the merge style all change with the flow; work started on a guess is redone or merged wrong. A baseline agent did exactly this on a new repo. The pick comes first (LAW 41). |
+| "It's obviously the database / the slow query -- I'll optimize that" | Where the time goes is a measurement, not a belief (LAW 43). One log line per phase settles it in one run; in a real case the suspected update took 0.3 s of 1m44s. |
 
 ## Red Flags -- STOP
 
@@ -59,3 +60,5 @@ First-person thoughts that mean you are mid-violation. Each maps to the rule it 
   it: all tests -> one RED run -> all code -> one GREEN run -> one commit;
   a per-unit cycle on a compiled workspace burns hours and one CI build per
   pushed commit).
+- "I know where it's slow, no need to measure" -> LAW 43 (time each phase,
+  then change what the numbers point at).

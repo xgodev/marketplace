@@ -58,7 +58,14 @@ time-pressure, authority, or sunk-cost exception.
     The right shape is `wait_until(condition, deadline)`; a bounded poll
     with a deadline is acceptable; an unconditional fixed sleep is not. A
     magic duration "that reliably works on the machines we tested" is the
-    same defect with tuning.
+    same defect with tuning. In production a fixed pause between batches is
+    not flow control either: what keeps a target from being flooded is a
+    concurrency limit, a batch size, or the target's own answer (a
+    rate-limit status, a full queue, a retry-after). A pause that stays
+    because the target needs it carries a number that came from a
+    measurement, with its total cost written next to it
+    (`items / batch size x pause`) -- a 1 s pause after every batch of 100
+    spends 43 minutes asleep on 262,000 items whose real work takes 2.
 37. **100% test coverage.** Every line of production code is covered --
     and every branch where the language measures branches -- including
     both states of every flag (LAW 36) and every error path. Coverage

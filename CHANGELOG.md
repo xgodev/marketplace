@@ -1,5 +1,43 @@
 # Changelog
 
+## [2.5.0]
+
+### Added
+
+- `dev` rules, new LAW 43 (flow, issue #25 item 2): measure each phase
+  before optimizing -- one log line per run with every phase's duration,
+  then change what the numbers point at. Go shape in `golang/index.md`
+  ("Performance (LAW 43)", `time.Since` per phase, one `log.FromContext`
+  line).
+
+### Changed
+
+- `dev` rules, LAW 17 (issue #25 item 1): in production a fixed pause
+  between batches is not flow control either -- a concurrency limit, the
+  batch size or the target's own answer is; a pause the target needs
+  carries a measured number and its total cost (`items / batch size x
+  pause`). Go shape: `errgroup.SetLimit` instead of `time.Sleep` in the
+  loop.
+- `dev` rules, design group, safe splits:
+  - One Responsibility Per File (issue #19): moving a large function
+    unchanged into its own file splits nothing; extract cohesive named
+    parts, each testable on its own.
+  - Safe Refactoring (issue #20): a moved exported symbol has every caller
+    in the repository fixed in the same commit, or is re-exported by the
+    old module as its public face or for consumers outside the
+    repository; a shared or exported symbol is verified across the whole
+    project, never only the package that changed.
+  - Safe Refactoring (issue #21): after a file split every test module and
+    helper stays behind its test-only gate, so no test code reaches the
+    production build.
+  - Go and Rust shapes in "Splitting a file" (`golang/index.md`,
+    `rust/rules.md`): `funlen`/`gocognit` and `clippy::too_many_lines`,
+    aliases only for importers outside the repository, `go build ./...`
+    / `cargo build --workspace --all-targets`, `_test.go` helpers and
+    `#[cfg(test)]` on `mod tests;`.
+- Excuse rows and red flags for all of the above in
+  `engineering/rules/excuses/{testing,flow,design}.md`.
+
 ## [2.4.5]
 
 ### Changed

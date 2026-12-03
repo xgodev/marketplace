@@ -94,6 +94,14 @@ time-pressure, authority, or sunk-cost exception.
     session goes back to its own issue. No yes -> it stays out of the
     branch and is named once in the delivery. The plugin injects this LAW
     at every session start in a git repo.
+43. **Measure each phase before optimizing.** Before changing anything for
+    performance, time every phase of the slow path -- one log line per run
+    with each phase's duration (`query=1.0s publish=1m42s mark=0.3s`) --
+    and change what the numbers point at. A belief about where the time
+    goes is a hypothesis (LAW 3), and optimizing it first spends the work on
+    a guess: in a real case the suspected slow database update took 0.3 s
+    of a 1m44s run. The same line, after the change, is the proof of the
+    gain.
 
 ## Known limitations
 

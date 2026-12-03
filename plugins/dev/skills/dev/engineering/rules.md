@@ -43,6 +43,8 @@ LAW numbers are global; the language leaves cite them.
   team picks one from `git.md` before the first branch.
 - LAW 42 -- Work outside the current issue: propose a new issue plus a
   separate session in one line; create them only after the user's yes.
+- LAW 43 -- Measure each phase before optimizing; change what the numbers
+  point at.
 
 ## Design -- `rules/design.md` (every change)
 
@@ -56,9 +58,10 @@ LAW numbers are global; the language leaves cite them.
 - No Trash -- no dead code, aliases, or "just in case".
 - Impact Analysis -- list and verify everything that depends on a change.
 - Safe Refactoring -- one concern per commit; every caller updated in the
-  same change.
+  same change; verified across the whole project; test code stays
+  test-only after a split.
 - One Responsibility Per File -- small units; a growing switch is split
-  behind an interface.
+  behind an interface; moving a big function whole is not a split.
 - Library before custom -- look for a maintained library first.
 - Designed for testability -- testable without network, database, wall
   clock, or filesystem.
@@ -81,7 +84,8 @@ LAW numbers are global; the language leaves cite them.
   never the output.
 - LAW 14 -- Tests are machine-independent.
 - LAW 15 -- A test loosened to stay green is a lie.
-- LAW 17 -- sleep() is never synchronisation: wait on the condition.
+- LAW 17 -- sleep() is never synchronisation or flow control: wait on the
+  condition; pace batches by concurrency, batch size or the target's answer.
 - LAW 37 -- 100% test coverage, error paths and both flag states included.
 
 ## Errors -- `rules/errors.md` (an error, a secret, a safety escape)

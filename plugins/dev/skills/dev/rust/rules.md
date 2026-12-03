@@ -54,6 +54,23 @@ each role, and keeping views in sync with the data they show.
   `JoinHandle::join`/`.await`, a `Condvar`, a channel, `Notify`, or a
   bounded readiness poll with a deadline.
 
+## Splitting a file (One Responsibility Per File, Safe Refactoring)
+
+- A function `clippy::too_many_lines` or `clippy::cognitive_complexity`
+  flags is split into named functions, each with its own test -- never
+  moved whole into a new module.
+- A module split keeps its paths through the parent: `foo.rs` becomes
+  `foo/mod.rs` with `mod bar; pub use bar::Item;`, so `foo::Item` still
+  resolves. An item moved to another crate is a different case: every
+  caller depends on the new crate in the same commit (no facade crate,
+  see "Crate coupling"). Verify with
+  `cargo build --workspace --all-targets && cargo test --workspace`, never
+  `-p` of the crate you touched alone.
+- `#[cfg(test)]` stays on `mod tests;` after the split
+  (`#[cfg(test)] #[path = "x_tests.rs"] mod tests;`). A cut by line range that
+  drops it compiles the tests, mocks included, into the library with no
+  error -- only dead-code warnings that point at the test file.
+
 ## fmt (only the files you changed)
 
 - Before a commit, format and check only the `.rs` files you touched:
