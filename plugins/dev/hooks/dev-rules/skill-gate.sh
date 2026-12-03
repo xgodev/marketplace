@@ -3,7 +3,8 @@
 # Denies writing a CODE file (Edit/Write/MultiEdit, or a Bash command that
 # writes one: redirect, tee, sed -i/perl -i, cp/mv/install target, dd of=)
 # while the session transcript shows no invocation of the dev skill
-# (`Skill` tool call with skill "dev:dev", or the user's /dev:dev command).
+# (`Skill` tool call with skill "dev:dev", or the user's /dev:dev command),
+# plus every skill the project lists in .dev-rules.json "required_skills".
 # Bug and feature work alike: no .dev-rules sentinel unlocks it.
 # Off: DEV_RULES_OFF=1, .dev-rules/.off, .dev-rules.json enabled:false, or
 # .dev-rules.json "skill_gate": false. No jq / no transcript -> allow + warn.
@@ -81,9 +82,24 @@ done
 tp="$(printf '%s' "$input" | jq -r '.transcript_path // empty')"
 [ -n "$tp" ] && [ -r "$tp" ] || warn "dev-rules skill gate skipped: no readable transcript_path to check for the dev skill. Invoke the dev:dev skill before writing code."
 
-grep -qE '"name":"Skill","input":\{[^}]*"skill":"dev:dev"' "$tp" && exit 0
-grep -qF '<command-name>/dev:dev</command-name>' "$tp" && exit 0
+# dev:dev always; the project may require more skills in .dev-rules.json
+# "required_skills": ["<plugin>:<skill>", ...] (e.g. a stack-specific one).
+invoked() { # <skill> -- a Skill tool call, or the user's /<skill> command
+  local re; re="$(printf '%s' "$1" | sed 's/[][\.^$*+?(){}|/]/\\&/g')"
+  grep -qE "\"name\":\"Skill\",\"input\":\\{[^}]*\"skill\":\"$re\"" "$tp" && return 0
+  grep -qF "<command-name>/$1</command-name>" "$tp"
+}
+missing=()
+while IFS= read -r sk; do
+  [ -n "$sk" ] || continue
+  case " ${missing[*]-} " in *" \"$sk\" "*) continue ;; esac
+  invoked "$sk" || missing+=("\"$sk\"")
+done <<SKILLS
+dev:dev
+$(dr_config '.required_skills[]?' '')
+SKILLS
+[ "${#missing[@]}" -gt 0 ] || exit 0
 
-jq -nc --arg r "Code write blocked (dev-rules skill gate): this session has not invoked the dev skill, so ${code##*/} would be written without the engineering rules. Invoke the Skill tool with skill \"dev:dev\" NOW, read engineering/rules.md and the leaf its door table routes this language to, follow them, then retry. Applies to bug and feature work alike: .mode-feature does not unlock it. The dev may turn it off per repo with \"skill_gate\": false in .dev-rules.json." \
+jq -nc --arg r "Code write blocked (dev-rules skill gate): this session has not invoked ${missing[*]}, so ${code##*/} would be written without the rules this project requires. Invoke the Skill tool for each of them NOW (from the dev skill: read engineering/rules.md and the leaf its door table routes this language to), follow them, then retry. Applies to bug and feature work alike: .mode-feature does not unlock it. The dev may turn it off per repo with \"skill_gate\": false in .dev-rules.json." \
   '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$r}}'
 exit 0

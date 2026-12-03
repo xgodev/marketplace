@@ -99,6 +99,27 @@ printf '%s' '{"skill_gate": false}' > "$SBX/.dev-rules.json"
 expect_allow "skill_gate:false" "$(edit Write "$NO_SKILL" "$SBX/internal/x.go")"
 rm -f "$SBX/.dev-rules.json"
 
+# 8b. Project-declared extra skills (required_skills): dev:dev stays required.
+printf '%s' '{"required_skills": ["stack:dev", "qa:rules"]}' > "$SBX/.dev-rules.json"
+BOTH="$SBX/both.jsonl"; ALL="$SBX/all.jsonl"; EXTRA_ONLY="$SBX/extra-only.jsonl"
+{ cat "$WITH_SKILL"
+  printf '%s\n' '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_3","name":"Skill","input":{"skill":"stack:dev","args":"go"}}]}}'
+} > "$BOTH"
+{ cat "$BOTH"; printf '%s\n' '{"type":"user","message":{"role":"user","content":"<command-name>/qa:rules</command-name>"}}'; } > "$ALL"
+{ printf '%s\n' '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_4","name":"Skill","input":{"skill":"stack:dev"}}]}}'
+  printf '%s\n' '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_5","name":"Skill","input":{"skill":"qa:rules"}}]}}'
+} > "$EXTRA_ONLY"
+out="$(edit Write "$WITH_SKILL" "$SBX/internal/x.go")"
+expect_deny "dev:dev alone is not enough when extras are declared" "$out"
+if grep -q 'stack:dev' <<<"$out" && grep -q 'qa:rules' <<<"$out"; then ok "deny names every missing skill"; else bad "deny must name missing skills: $out"; fi
+out="$(edit Write "$BOTH" "$SBX/internal/x.go")"
+expect_deny "one extra still missing" "$out"
+if grep -q 'qa:rules' <<<"$out" && ! grep -q '\\"stack:dev\\"' <<<"$out"; then ok "deny names only the missing one"; else bad "deny should name only qa:rules: $out"; fi
+expect_allow "all required skills invoked" "$(edit Write "$ALL" "$SBX/internal/x.go")"
+expect_deny  "extras without dev:dev"      "$(edit Write "$EXTRA_ONLY" "$SBX/internal/x.go")"
+expect_allow "extras never gate non-code"  "$(edit Write "$WITH_SKILL" "$SBX/README.md")"
+rm -f "$SBX/.dev-rules.json"
+
 # 9. No transcript to read: fail open, with a warning.
 out="$(edit Write "" "$SBX/internal/x.go")"
 expect_allow "no transcript_path" "$out"
