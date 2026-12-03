@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.8.0]
+
+### Added
+
+- `dev`: skill gate -- a project can require more skills than `dev:dev`
+  before code is written: `"required_skills": ["<plugin>:<skill>", ...]` in
+  `.dev-rules.json` (e.g. a stack-specific dev skill from another plugin).
+  `dev:dev` stays always required; the deny names each missing skill
+  (issue #65).
+
 ## [2.7.0]
 
 ### Added

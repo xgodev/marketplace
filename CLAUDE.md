@@ -225,8 +225,9 @@ repos. Read them before changing anything.
   and per-repo opt-out are documented in `docs/dev-rules.md` -- keep code
   and doc in lockstep.
 - The skill gate (`skill-gate.sh`, issue #65) denies writing a code file
-  until the session transcript shows a `Skill` call with `dev:dev`; no
-  sentinel unlocks it, only the kill switches or `"skill_gate": false`.
+  until the session transcript shows a `Skill` call with `dev:dev` and with
+  every skill the project lists in `.dev-rules.json` `"required_skills"`
+  (generic -- the plugin names no project's skills); no sentinel unlocks it, only the kill switches or `"skill_gate": false`.
 - Hook changes require running `plugins/dev/hooks/test/*.sh` (all green) before commit.
 
 ### dev skill leaves (`plugins/dev/skills/dev/`)

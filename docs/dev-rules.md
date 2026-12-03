@@ -163,6 +163,7 @@ the one the call targets -- and never unlocks or re-arms another:
   "main_folder_guard": false,
   "line_cap_guard": true,
   "skill_gate": true,
+  "required_skills": ["<plugin>:<skill>"],
   "line_cap_default": 500,
   "line_caps": { ".go": 600, ".ts": 400 },
   "git_flow": "release-train",
@@ -292,9 +293,13 @@ Writes it sees: `Edit`, `Write`, `MultiEdit`, and a `Bash` command that
 writes the file (a `>`/`>>` redirect, `tee`, `sed -i`/`perl -i`, the target
 of `cp`/`mv`/`install`/`ln`, `dd of=`). It reads the hook input's
 `transcript_path` and looks for a `Skill` tool call with skill `dev:dev`
-(or the user's `/dev:dev` command); a mention in prose does not count. The
-deny tells the agent to invoke `dev:dev`, read `engineering/rules.md` and
-the leaf its door table routes the language to, then retry. Bug and feature
+(or the user's `/dev:dev` command); a mention in prose does not count.
+`dev:dev` is always required; a project adds its own required skills (a
+stack-specific dev skill from another plugin, say) with
+`"required_skills": ["<plugin>:<skill>", ...]`, and every one of them must
+be invoked too. The deny names each missing skill and tells the agent to
+invoke them, read `engineering/rules.md` and the leaf the `dev` door table
+routes the language to, then retry. Bug and feature
 work alike: no `.dev-rules/` sentinel (`.mode-feature`,
 `.red-first-unlocked`) unlocks it. Fails open with a warning when `jq` or a
 readable transcript is missing (Antigravity sends no `transcript_path`, so
