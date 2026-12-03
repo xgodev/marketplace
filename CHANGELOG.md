@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.5.1]
+
+### Changed
+
+- `dev` boost skill, `*bigquery.Client` through `@Inject` (issue #56, boost
+  1.11.0):
+  - `references/builder.md`: new row in the clients table -- root
+    `boost.factory.gcp.bigquery`, plugins `log`, `datadog`, `prometheus`.
+  - `references/factory/bigquery.md`: the `@Inject` shape and its named
+    root, the generated module closing the client, a REST test double via
+    `apiOptions.useEmulator` / `apiOptions.emulatorHost`, and "REST, not
+    gRPC": the client calls the REST API, so `grpcOptions.*` and the gRPC
+    plugins see none of its calls.
+  - Env names fixed to the double underscore boost reads
+    (`..._API__OPTIONS_PROJECT__ID`, not `..._APIOPTIONS_PROJECTID`) in
+    `bigquery.md` and the BigQuery example of `gcp-api.md`.
+
 ## [2.5.0]
 
 ### Added

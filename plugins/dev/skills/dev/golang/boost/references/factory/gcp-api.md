@@ -14,7 +14,7 @@ Shared GCP API options (credentials JSON, endpoint URL, user-agent). The package
 Override per-service: a dedicated emulator for the BigQuery factory only:
 
 ```
-BOOST_FACTORY_GCP_BIGQUERY_APIOPTIONS_ENDPOINT=localhost:9050
+BOOST_FACTORY_GCP_BIGQUERY_API__OPTIONS_ENDPOINT=localhost:9050
 ```
 
 ## Red flags
