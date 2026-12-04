@@ -82,7 +82,7 @@ LAW numbers are global; the language leaves cite them.
 - LAW 5 -- No skipped tests to go green.
 - LAW 11 -- The test is the oracle: change it only to match the spec,
   never the output.
-- LAW 14 -- Tests are machine-independent.
+- LAW 14 -- Tests are machine-independent, and run with an empty temp HOME.
 - LAW 15 -- A test loosened to stay green is a lie.
 - LAW 17 -- sleep() is never synchronisation or flow control: wait on the
   condition; pace batches by concurrency, batch size or the target's answer.

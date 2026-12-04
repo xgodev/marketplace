@@ -42,6 +42,15 @@ each role, and keeping views in sync with the data they show.
   / `tempfile` -- never a path under the developer's `$HOME`, never the
   dev's real config as input. Local-only data gates behind an explicit env
   var and skips loudly when absent.
+- Tests run with an empty temp `HOME` (LAW 14); rustup and cargo keep
+  their real dirs because they are exported first:
+  ```sh
+  export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+  env -u XDG_CONFIG_HOME -u XDG_DATA_HOME -u XDG_CACHE_HOME -u XDG_STATE_HOME \
+    HOME="$(mktemp -d)" cargo test
+  ```
+  Fetch dependencies with the real `HOME` first (`cargo fetch`): git
+  credentials live there.
 - `assert!(x.is_ok())` with no assertion on the value proves the call
   didn't error and nothing else -- assert the value.
 - A golden test that runs the implementation twice and compares the runs
@@ -186,7 +195,11 @@ pressure, is a refactor of every import.
   builds). Every clone compiles from ONE fixed path, and one cargo build
   runs at a time per machine: a wrapper script takes a machine-wide lock
   around cargo, and an agent hook denies a bare `cargo build`/`test`/
-  `check` so every build goes through it.
+  `check` so every build goes through it. The dev plugin ships both (the
+  `build-locked.sh` wrapper and the build-lock guard), turned on per repo
+  with `"build_lock": true` in `.dev-rules.json`; the guard's deny message
+  gives the wrapper's path. A project wrapper that also copies into the
+  fixed path calls it around its own cargo run.
 - **The fixed path.** Before cargo runs, the wrapper copies the clone's
   files into one build folder (e.g. `.solvers/.build`): a changed file
   gets a new mtime, an unchanged file keeps its old one. Cargo then never

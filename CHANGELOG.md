@@ -1,5 +1,39 @@
 # Changelog
 
+## [2.10.0]
+
+### Added
+
+- `dev` build-lock guard (opt-in, issue #59): with `"build_lock": true` in
+  `.dev-rules.json`, a `PreToolUse` hook denies a build or test run
+  straight (`cargo build|test|check|run|nextest|clippy|doc|bench`,
+  `go build|test|run|vet`; `"build_lock_commands"` replaces the list) and
+  points to the shipped wrapper `hooks/dev-rules/build-locked.sh`, which
+  runs the command under one machine-wide lock: a directory with the
+  holder's pid, stale takeover when the holder is gone, and
+  `DEV_BUILD_LOCK_HELD=1` so nested calls do not wait on themselves. Off by
+  default; the kill switches turn it off.
+- LAW 14 (testing): tests run with an empty temporary `HOME`, keeping only
+  the toolchain dirs set explicitly; a test that needs a config file writes
+  it to a path it was given. The Rust and Go leaves show the command
+  (`RUSTUP_HOME`/`CARGO_HOME`; `GOPATH`/`GOCACHE`/`GOMODCACHE`/`GOENV`).
+  New excuse row and red flag.
+
+### Changed
+
+- PR-gate hook: `gh pr create` is denied while the tree has uncommitted
+  changes or untracked files (the plugin's `.dev-rules/` ignored), because
+  the gate measures the working tree and the PR carries only the committed
+  HEAD. `git push` stays ungated. `gate.md` says to commit before opening
+  the PR.
+- Rust leaf, build machine: the lock wrapper and the guard are named as
+  shipped by the dev plugin.
+
+### Notes
+
+- Patch coverage (scoring the lines a branch adds, the way `codecov/patch`
+  does, before push) belongs to the gate: xgodev/quality-gate#32.
+
 ## [2.9.0]
 
 ### Added

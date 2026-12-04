@@ -20,6 +20,7 @@ chk 'pre_wires "main-folder-guard.sh"' "PreToolUse wires main-folder-guard.sh"
 chk 'pre_wires "line-cap-guard.sh"' "PreToolUse wires line-cap-guard.sh"
 chk 'pre_wires "git-flow-guard.sh"' "PreToolUse wires git-flow-guard.sh"
 chk 'pre_wires "skill-gate.sh"' "PreToolUse wires skill-gate.sh"
+chk 'pre_wires "build-lock-guard.sh"' "PreToolUse wires build-lock-guard.sh"
 pre_matcher() { jq -r --arg s "$1" '[.hooks.PreToolUse[] | select(any(.hooks[].command; test($s))) | .matcher][0]' "$J" 2>/dev/null; }
 chk '[ "$(pre_matcher skill-gate.sh)" = "Edit|Write|MultiEdit|Bash" ]' "skill-gate.sh matches Edit|Write|MultiEdit|Bash"
 chk 'pre_wires "pr-gate.sh"' "PreToolUse wires pr-gate.sh"

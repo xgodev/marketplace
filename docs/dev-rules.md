@@ -168,7 +168,9 @@ the one the call targets -- and never unlocks or re-arms another:
   "line_caps": { ".go": 600, ".ts": 400 },
   "git_flow": "release-train",
   "git_flow_guard": true,
-  "git_flow_direct_paths": ["site/**"]
+  "git_flow_direct_paths": ["site/**"],
+  "build_lock": true,
+  "build_lock_commands": ["cargo build", "cargo test", "go test"]
 }
 ```
 
@@ -193,7 +195,7 @@ simply disable the gates:
 | `"enabled": false` | the project | in `.dev-rules.json` |
 
 They disable the RED-first guard (read and edit), the main-folder guard, the
-line-cap guard, the skill gate and the git-flow guard together, and silence the mode-prompt,
+line-cap guard, the skill gate, the git-flow guard and the build-lock guard together, and silence the mode-prompt,
 issue-comment, push-after-commit and unrelated-work reminders.
 
 ### main-folder guard (opt-in)
@@ -312,3 +314,29 @@ cap, forcing a split BEFORE the file gets bigger. Shrinking edits and split
 rewrites always pass, as do new files, test files, and docs/config. Caps:
 per-extension via `"line_caps"`, global default via `"line_cap_default"`
 (built-in default: 500). Disable with `"line_cap_guard": false`.
+
+### build-lock guard (opt-in)
+
+For a machine where several agent sessions build and test the same kind
+of project: two builds at once fight for CPU and memory, and on a shared
+build path overwrite each other's artifacts. With `"build_lock": true`, a
+`PreToolUse` hook on `Bash` denies a build or test that runs straight --
+`cargo build|test|check|run|nextest|clippy|doc|bench` and `go
+build|test|run|vet` by default -- and points to the wrapper
+`hooks/dev-rules/build-locked.sh`, which runs the same command under one
+machine-wide lock: `bash <plugin>/hooks/dev-rules/build-locked.sh cargo
+test -p core` (the deny message gives the absolute path). Matched as the
+command of a segment (after `;`, `&&`, `||`, `|`, `(`), past leading
+`VAR=value`, `time`/`env`/`nice` and a cargo `+toolchain`; `cargo fmt`,
+`cargo metadata`, `go mod` and anything the wrapper runs pass.
+`"build_lock_commands"` replaces the default list: each entry is `"<tool>
+<subcommand>"`, or a bare `"<tool>"` for all of it (`"make"`).
+
+The wrapper's lock is a directory holding the holder's pid
+(`$DEV_BUILD_LOCK_DIR`, default `${TMPDIR:-/tmp}/dev-build.lock`). A run
+that finds it held waits, saying once which pid it waits for; a lock whose
+holder is gone (or that never got a pid and is over a minute old) is taken
+over. The holder exports `DEV_BUILD_LOCK_HELD=1`, so a script it runs can
+call the wrapper again without waiting on itself. The exit code is the
+command's own. Default: OFF. The kill switches turn the guard off; the
+wrapper works with or without it.

@@ -136,6 +136,7 @@ git -C "$SBX" worktree add -b wt-branch "$WT_DIR" >/dev/null 2>&1
 export CLAUDE_PROJECT_DIR="$WT_DIR"
 printf '[package]\nname="wt"\n' > "$WT_DIR/Cargo.toml"
 rm -f "$WT_DIR/.qg-hook.json" "$WT_DIR/.qg.yaml"
+git -C "$WT_DIR" add Cargo.toml && git -C "$WT_DIR" -c user.email=t@t -c user.name=t commit -qm "wt" >/dev/null 2>&1
 EXPECTED_COMMON="$(git -C "$WT_DIR" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || git -C "$WT_DIR" rev-parse --git-common-dir 2>/dev/null)"
 export MOCK_EXPECT_COMMON_DIR="$EXPECTED_COMMON"
 export MOCK_DOCKER_AVAILABLE=1
@@ -157,5 +158,20 @@ unset MOCK_DOCKER_RC_java
 unset MOCK_DOCKER_RC_nodejs
 export CLAUDE_PROJECT_DIR="$SBX"
 git -C "$SBX" worktree remove --force "$WT_DIR" >/dev/null 2>&1
+
+# 10. Committed HEAD: a clean repo reaches the gate; an uncommitted edit or an
+# untracked file is denied before any docker run; .dev-rules/ is ignored.
+CLEAN="$(mktemp -d)"; export CLAUDE_PROJECT_DIR="$CLEAN"
+git -C "$CLEAN" init -q
+printf '[package]\nname="c"\n' > "$CLEAN/Cargo.toml"
+git -C "$CLEAN" add Cargo.toml && git -C "$CLEAN" -c user.email=t@t -c user.name=t commit -qm init >/dev/null 2>&1
+mkdir -p "$CLEAN/.dev-rules"; : > "$CLEAN/.dev-rules/.mode-feature"
+run
+if grep -q '"permissionDecision": *"deny"' <<<"$out"; then echo "FAIL: clean tree (only .dev-rules/) must reach the gate: $out"; fail=1; else echo "ok  : clean tree reaches the gate (.dev-rules/ ignored)"; fi
+printf 'x\n' >> "$CLEAN/Cargo.toml"; run
+if grep -q '"permissionDecision": *"deny"' <<<"$out" && grep -q "committed HEAD" <<<"$out"; then echo "ok  : uncommitted edit denied"; else echo "FAIL: uncommitted edit must be denied: $out"; fail=1; fi
+git -C "$CLEAN" checkout -q Cargo.toml; : > "$CLEAN/new.rs"; run
+if grep -q '"permissionDecision": *"deny"' <<<"$out" && grep -q "new.rs" <<<"$out"; then echo "ok  : untracked file denied"; else echo "FAIL: untracked file must be denied: $out"; fail=1; fi
+rm -rf "$CLEAN"; export CLAUDE_PROJECT_DIR="$SBX"
 
 exit $fail

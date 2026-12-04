@@ -300,6 +300,17 @@ change.
   never a path under the developer's `$HOME`, never the dev's real
   config as input. Local-only data gates behind an explicit env var and
   skips loudly (`t.Skipf`) when absent.
+- Tests run with an empty temp `HOME` (LAW 14). Go derives its caches and
+  its `go env -w` settings file from `HOME`, so export them first:
+  ```sh
+  export GOPATH="$(go env GOPATH)" GOCACHE="$(go env GOCACHE)" \
+    GOMODCACHE="$(go env GOMODCACHE)" GOENV="$(go env GOENV)"
+  env -u XDG_CONFIG_HOME -u XDG_CACHE_HOME HOME="$(mktemp -d)" go test ./...
+  ```
+  Download modules with the real `HOME` first (`go mod download`): git
+  and `.netrc` credentials live there. On a machine where agent sessions
+  share the build, run it through the dev plugin's `build-locked.sh`
+  (`"build_lock": true` in `.dev-rules.json`).
 - `time.Sleep` is never synchronisation (LAW 17): wait on a channel,
   `sync.WaitGroup`, `context.WithTimeout`, or a bounded poll with a
   deadline. A test that sleeps "so the goroutine finishes" is a

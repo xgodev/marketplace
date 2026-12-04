@@ -174,6 +174,26 @@ done
 
 [ "${#active_langs[@]}" -eq 0 ] && exit 0
 
+# --- the gate measures the committed HEAD ---------------------------------
+# The PR carries only what is committed, but the gate reads the working tree:
+# an uncommitted edit or an untracked file would be measured and never shipped.
+# Deny until the tree is clean (the plugin's own `.dev-rules/` sentinels are
+# ignored). A repo with no commit yet has nothing to open a PR from: skip.
+if git -C "$root" rev-parse --verify -q HEAD >/dev/null 2>&1; then
+  dirty="$(git -C "$root" status --porcelain --untracked-files=normal 2>/dev/null \
+    | grep -v -E '^.. "?\.dev-rules/' | head -n 5 | tr '\n' ' ')"
+  if [ -n "$dirty" ]; then
+    jq -n --arg r "Uncommitted changes in $root: ${dirty}-- the PR gate measures the committed HEAD and the PR carries only what is committed. Commit (or remove) them, then retry gh pr create." '{
+      hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: $r
+      }
+    }'
+    exit 0
+  fi
+fi
+
 # The gate is a Docker image (xgodev/quality-gate). Docker absent -> fail open:
 # a missing runtime must never brick the user's git.
 if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then

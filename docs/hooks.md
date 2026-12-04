@@ -17,13 +17,18 @@ command segment, not as a substring). For a gated command it:
 1. Detects supported languages from `.qg.yaml` (`projects:`) in monorepos,
    or from root file-sentinels (`Cargo.toml` -> rust, `go.mod` -> go, ...) and
    immediate subdirectories; no supported language -> allow.
-2. Resolves the base ref: the branch upstream (`@{upstream}`), else the remote
+2. Requires everything committed when at least one language is gated: the
+   gate reads the working tree, but the PR carries only the committed HEAD,
+   so an uncommitted edit or an untracked file -> **deny**, naming the first
+   files. The plugin's own `.dev-rules/` sentinels are ignored; a repo with
+   no commit yet skips the check.
+3. Resolves the base ref: the branch upstream (`@{upstream}`), else the remote
    default branch (`origin/HEAD`), else **absolute mode** (no base).
-3. For each active language (honoring per-language opt-outs), runs
+4. For each active language (honoring per-language opt-outs), runs
    `docker run [-v "$GIT_COMMON_DIR:$GIT_COMMON_DIR"] -v "$root:/src" -w /src ghcr.io/xgodev/quality-gate/<lang>:latest [--base <ref>]`
    (logs bind-mounted to a temp host dir). In Git Worktrees, `GIT_COMMON_DIR` is
    resolved and mounted so git commands inside `/src` succeed.
-4. Maps the gate exit code to a decision:
+5. Maps the gate exit code to a decision:
    - `0` passed / bypassed, `3` no supported language -> **allow**
    - `1` regressed / threshold, `2` tool error -> **deny** (JSON
      `permissionDecision: "deny"` with a concise reason)

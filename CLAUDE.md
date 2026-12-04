@@ -228,6 +228,11 @@ repos. Read them before changing anything.
   until the session transcript shows a `Skill` call with `dev:dev` and with
   every skill the project lists in `.dev-rules.json` `"required_skills"`
   (generic -- the plugin names no project's skills); no sentinel unlocks it, only the kill switches or `"skill_gate": false`.
+- The build-lock guard (`build-lock-guard.sh`, issue #59) is opt-in
+  (`"build_lock": true`): it denies a bare `cargo build`/`go test`/... and
+  points to the shipped wrapper `build-locked.sh` (machine-wide lock with
+  stale takeover). The wrapper is the only script a user runs by hand;
+  keep its usage and the guard's deny message in step.
 - Hook changes require running `plugins/dev/hooks/test/*.sh` (all green) before commit.
 
 ### dev skill leaves (`plugins/dev/skills/dev/`)

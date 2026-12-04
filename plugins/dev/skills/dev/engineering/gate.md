@@ -332,7 +332,8 @@ The analysis (suggestions + file pointers) **comes from Claude reading the
 ### 6. Behavior per verdict
 
 - `passed` -> green table + a single line "OK to open the PR". Do NOT run
-  `gh pr create`. Do NOT run `git push`. Green = signal, not action.
+  `gh pr create`. A pass on uncommitted files is not a pass on the PR: the
+  PR hook denies `gh pr create` until the tree is clean, so commit first. Do NOT run `git push`. Green = signal, not action.
 - `regressed` / `failed` -> table with analysis + suggestions. Do NOT open a PR.
   Do NOT suggest `QG_BYPASS_REASON`. Ask: "do you want me to help you
   fix <metric>?"

@@ -36,7 +36,16 @@ time-pressure, authority, or sunk-cost exception.
     the repo or generated in a temp dir (`mktemp`, `t.TempDir()`,
     `tempfile`). If a test genuinely needs local
     data, gate it behind an explicit env var and SKIP LOUDLY when absent --
-    never pass silently.
+    never pass silently. The RUN obeys the same law: tests run with an
+    empty temporary `HOME` (and the per-user config/data variables --
+    `XDG_*`, `APPDATA`, `USERPROFILE` -- pointed inside it), keeping only
+    the toolchain directories, set explicitly, so the compiler and the
+    dependency cache still resolve. A test that needs a config file writes
+    it to a path it was given, never to the default path. Agent test runs
+    have overwritten the user's real app config; with an empty `HOME` a
+    test cannot reach it, and one that reads it fails on the author's box
+    too. Each language leaf shows the command; the gate image already runs
+    this way (only the repo is mounted).
 15. **A test loosened to stay green is a lie.** The production fix must make
     the UNCHANGED test pass (extends LAW 11). The loosening shapes, all
     forbidden: a tolerance/epsilon widened ("generous", "robust") until a

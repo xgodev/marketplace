@@ -36,7 +36,9 @@ A PreToolUse hook that runs before `gh pr create`. `git push` is never gated
 (work-in-progress must stay cheap; CI is the hard gate). It detects all
 languages in single-repo projects and monorepos (via `.qg.yaml` or subdirectories),
 mounts `GIT_COMMON_DIR` when run inside Git Worktrees, and gates each active
-language.
+language. It first requires a clean tree (everything committed, untracked
+files included; `.dev-rules/` ignored): the gate measures the working tree and
+the PR carries only the committed HEAD, so the two must be the same.
 
 A repo can turn this hook OFF per language with a versioned `.qg-hook.json` at
 its root (`{"pr_gate": {"rust": false}}`, or `{"pr_gate": false}` for all) --
