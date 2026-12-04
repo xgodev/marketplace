@@ -253,5 +253,44 @@ dr_words_cwd() {
   esac
 }
 
+# dr_write_targets <command> -> DR_TARGETS: the paths a Bash command writes,
+# as written (relative ones are relative to the command's cwd): the file of a
+# `>`/`>>`/`>|`/`&>` redirect, `tee`'s files, the files of `sed -i`/`perl -i`,
+# the target of `cp`/`mv`/`install`/`ln`, `dd of=`, and what `touch`/`mkdir`
+# create. DR_TARGET_DIRS[i] is the `cd` in force when DR_TARGETS[i] is written
+# ("" = none; a relative one is relative to the call's cwd). Also fills
+# DR_WORDS (it calls dr_shell_words).
+dr_write_targets() {
+  DR_TARGETS=(); DR_TARGET_DIRS=()
+  dr_shell_words "$1"
+  local seg=() redir=0 w cdir=""
+  _dr_add() { DR_TARGETS+=("$1"); DR_TARGET_DIRS+=("$cdir"); }
+  _dr_flush() { # the segment's command decides which of its words it writes
+    [ "${#seg[@]}" -gt 0 ] || return 0
+    local name="${seg[0]##*/}" x inplace=0
+    case "$name" in
+      cd) x="${seg[1]-}"
+          case "$x" in /*) cdir="$x" ;; ''|-*) ;; *) cdir="${cdir:+$cdir/}$x" ;; esac ;;
+      tee|touch|mkdir) for x in "${seg[@]:1}"; do case "$x" in -*) ;; *) _dr_add "$x" ;; esac; done ;;
+      sed|perl)
+        for x in "${seg[@]:1}"; do case "$x" in -i*|--in-place*) inplace=1 ;; esac; done
+        [ "$inplace" = 0 ] || for x in "${seg[@]:1}"; do case "$x" in -*) ;; *) _dr_add "$x" ;; esac; done ;;
+      cp|mv|install|ln) [ "${#seg[@]}" -lt 3 ] || _dr_add "${seg[${#seg[@]}-1]}" ;;
+      dd) for x in "${seg[@]:1}"; do case "$x" in of=*) _dr_add "${x#of=}" ;; esac; done ;;
+    esac
+    seg=()
+  }
+  for w in ${DR_WORDS[@]+"${DR_WORDS[@]}"}; do
+    if [ "$redir" = 1 ]; then _dr_add "$w"; redir=0; continue; fi
+    case "$w" in
+      *'>&'|*'<'*) continue ;;              # fd dup (2>&1) / input: not a file write
+      *'>'*) redir=1; continue ;;            # > >> >| &>: the next word is the file
+      ';'*|'&'*|'|'*|'('|')') _dr_flush; continue ;;
+    esac
+    seg+=("$w")
+  done
+  _dr_flush
+}
+
 # dr_sentinel <workspace> <name> -- the sentinel exists in THAT workspace only.
 dr_sentinel() { [ -f "${1%/}/.dev-rules/$2" ]; }

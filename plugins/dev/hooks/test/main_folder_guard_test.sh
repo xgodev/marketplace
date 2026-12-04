@@ -39,9 +39,13 @@ if denied "$out"; then echo "ok  : main-tree write denied (docs too)"; else echo
 out="$(run Edit "{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"$SBX/.solvers/issue-9/src/x.go\"}}")"
 if denied "$out"; then echo "FAIL: .solvers edit must be allowed"; fail=1; else echo "ok  : .solvers edit allowed"; fi
 
-# 4. Harness/meta paths stay writable (.dev-rules/, .claude/, outside project).
+# 4. Control files live in the clone: a root .dev-rules/ sentinel is denied
+# (only the .off kill switch stays writable); .claude/ and paths outside the
+# project stay writable.
 out="$(run Write "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$SBX/.dev-rules/.mode-feature\"}}")"
-if denied "$out"; then echo "FAIL: .dev-rules must be writable"; fail=1; else echo "ok  : .dev-rules writable"; fi
+if denied "$out" && grep -q '.solvers/<name>/.dev-rules/' <<<"$out"; then echo "ok  : root .dev-rules sentinel denied, points at the clone"; else echo "FAIL: root .dev-rules sentinel must be denied: $out"; fail=1; fi
+out="$(run Write "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$SBX/.dev-rules/.off\"}}")"
+if denied "$out"; then echo "FAIL: .dev-rules/.off must stay writable"; fail=1; else echo "ok  : .dev-rules/.off writable"; fi
 out="$(run Write "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$SBX/.claude/settings.json\"}}")"
 if denied "$out"; then echo "FAIL: .claude must be writable"; fail=1; else echo "ok  : .claude writable"; fi
 out="$(run Write '{"tool_name":"Write","tool_input":{"file_path":"/tmp/scratch/x.txt"}}')"
@@ -84,6 +88,34 @@ out2="$(run Bash '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"}
 if grep -q "worktree add" <<<"$out$out2" || ! grep -q 'git clone' <<<"$out" || ! grep -q 'git clone' <<<"$out2"; then
   echo "FAIL: deny messages must recommend git clone, never worktree"; fail=1
 else echo "ok  : deny messages recommend git clone only"; fi
+
+# 7d. Bash writes into the main working tree are denied like Edit/Write.
+bash_case() { # expect command label
+  local o; o="$(run Bash "$(jq -nc --arg c "$2" '{tool_name:"Bash",tool_input:{command:$c}}')")"
+  if [ "$1" = deny ]; then
+    if denied "$o"; then echo "ok  : bash write denied: $2"; else echo "FAIL: bash write must be denied: $2"; fail=1; fi
+  else
+    if denied "$o"; then echo "FAIL: bash command must be allowed: $2 -> $o"; fail=1; else echo "ok  : bash allowed: $2"; fi
+  fi
+}
+bash_case deny  'echo x > notes.md'
+bash_case deny  'mkdir build'
+bash_case deny  'touch src/new.go'
+bash_case deny  'cp a.txt src/b.txt'
+bash_case deny  "printf x | tee $SBX/abs.txt"
+bash_case deny  'sed -i s/a/b/ README.md'
+bash_case deny  'touch .dev-rules/.mode-feature'
+bash_case deny  'echo x > notes.md; git -C .solvers/issue-9 status'
+bash_case deny  'cd .solvers/issue-9 && echo x > ../../notes.md'
+bash_case allow 'touch .dev-rules/.off'
+bash_case allow 'echo x > /tmp/out.txt'
+bash_case allow 'ls > /dev/null 2>&1'
+bash_case allow 'cd .solvers/issue-9 && echo x > a.txt'
+bash_case allow 'echo x > .solvers/issue-9/a.txt'
+bash_case allow 'mkdir -p .solvers/issue-9/.dev-rules && touch .solvers/issue-9/.dev-rules/.mode-feature'
+bash_case allow 'touch .claude/x'
+bash_case allow 'echo x >> .git/info/exclude'
+bash_case allow 'cat README.md | grep x'
 
 # 8. Malformed stdin: clean allow.
 printf '%s' 'not-json' | bash "$GUARD" >/dev/null 2>&1; rc=$?

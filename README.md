@@ -49,8 +49,9 @@ Google Antigravity. Install only the ones you use.
   - **Rust** (with Slint UI accessibility and view refresh), **Python** and
     **Java** discipline.
   - **Hooks** -- RED-first enforcement, a skill gate that denies writing
-    a code file before the session invoked the `dev` skill, main-folder and
-    line-cap guards, a
+    a code file before the session invoked the `dev` skill, a main-folder
+    guard (Edit/Write and Bash writes go to a `.solvers/` clone, set up in
+    one run by the shipped `solver-setup.sh`), a line-cap guard, a
     git-flow guard that denies a direct commit or an out-of-flow merge on
     the branches the declared flow protects, an opt-in build-lock guard
     (one build or test at a time per machine, through a shipped lock
@@ -243,4 +244,4 @@ images. See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 MIT -- see [LICENSE](LICENSE).
 
-- Version: 2.10.0
+- Version: 2.11.0

@@ -170,7 +170,9 @@ the one the call targets -- and never unlocks or re-arms another:
   "git_flow_guard": true,
   "git_flow_direct_paths": ["site/**"],
   "build_lock": true,
-  "build_lock_commands": ["cargo build", "cargo test", "go test"]
+  "build_lock_commands": ["cargo build", "cargo test", "go test"],
+  "solver_setup": "make deps",
+  "solver_run": "make run"
 }
 ```
 
@@ -202,25 +204,58 @@ issue-comment, push-after-commit and unrelated-work reminders.
 
 With `"main_folder_guard": true`, the plugin treats agent changes to the
 main working tree as NOT RECOMMENDED and enforces the isolated-workspace
-flow: `Edit`/`Write` targeting files in the MAIN working tree is denied, and
-so are bare mutating VCS commands (`git commit/push/merge/rebase/reset/
-checkout/...`) whose working tree is the main folder -- work happens inside
-`.solvers/<task-name>/` clones (`git -C .solvers/<name> ...` and any command
-referencing `.solvers/` pass). Keyed off what the operation TARGETS, so a
-session rooted in the main folder can still set up and drive the clone.
-Reads/greps, `git status/log/diff/fetch`, `git clone`, and
-writes to `.dev-rules/`, `.claude/`, or outside the project are never
-blocked. Default: OFF (projects not using the `.solvers/` convention are
+flow: a write to a file of the MAIN working tree is denied -- by
+`Edit`/`Write`, or by a `Bash` command that writes one (a `>`/`>>`
+redirect, `tee`, `touch`, `mkdir`, `sed -i`/`perl -i`, the target of
+`cp`/`mv`/`install`/`ln`, `dd of=`; each target resolved against the `cd`
+in force where it appears) -- and so are bare mutating VCS commands (`git
+commit/push/merge/rebase/reset/checkout/...`) whose working tree is the
+main folder. Work happens inside `.solvers/<task-name>/` clones (`git -C
+.solvers/<name> ...` and writes under `.solvers/` pass). Keyed off what the
+operation TARGETS, so a session rooted in the main folder can still set up
+and drive the clone. Reads/greps, `git status/log/diff/fetch`, `git clone`,
+and writes to `.solvers/`, `.claude/`, `.git/` (e.g. `.git/info/exclude`),
+the `.dev-rules/.off` kill switch, or outside the project are never
+blocked. Control files live in the clone: a root `.dev-rules/` sentinel
+(`.mode-feature`, `.red-first-unlocked`, ...) is denied with a pointer to
+`.solvers/<name>/.dev-rules/`, since in the root it would gate only the
+root. Default: OFF (projects not using the `.solvers/` convention are
 unaffected).
 
 The guard never creates the clone itself -- it instructs the AGENT to
-create it (`git clone <remote> .solvers/<name>`, with `.solvers/` in
-`.gitignore`) after asking the user. A workspace is always a CLONE with its
+create it after asking the user, with `solver-setup.sh` (below) or by hand
+(`git clone <remote> .solvers/<name>`, with `.solvers/` ignored). A workspace is always a CLONE with its
 own `.git`, never a worktree: `git worktree add` is denied, because a
 worktree registers its branch in the main `.git` and breaks `git checkout`
 there. **Clone naming:** `issue-<n>` when the work has a related issue;
 when there is none, a session/task slug (e.g. `sess-<yyyymmdd>-<short-task>`),
 so every session still gets its own isolated folder.
+
+### solver-setup.sh (workspace setup script)
+
+`hooks/dev-rules/solver-setup.sh <name> [<branch>] [--base <ref>]` sets up
+one task's clone in one run, from the main folder:
+
+1. Adds `.solvers/` to `.git/info/exclude` when it is not ignored yet.
+2. Clones `origin` into `.solvers/<name>` (refuses a worktree or a
+   non-empty folder that is not a clone) and fetches the tags.
+3. Switches to `<branch>`: an existing local branch, else the remote one
+   (tracked), else a new branch cut from the flow's base -- on
+   `release-train` the active release (the highest `release/vX.Y.Z` with
+   no `vX.Y.Z` tag) and `main` for `hotfix/*`; on `gitflow` `develop`, and
+   `main` for `bug/*` and `hotfix/*`; otherwise the remote's default
+   branch. `--base <ref>` overrides it. Without `<branch>` it keeps the
+   clone's current branch, unless that is the default branch.
+4. Pushes the branch with its upstream when it has none or is ahead.
+5. Runs `"solver_setup"` from `.dev-rules.json` inside the clone (the
+   project's prerequisites: dependencies, generated files, a copied
+   config); a failure stops the script with the command to fix.
+6. Prints `clone:`, `branch:` and, when `"solver_run"` is set, the
+   absolute `run: cd "<clone>" && <solver_run>` line for the validation
+   checklist (LAW 53).
+
+Re-running it completes what is missing and changes nothing else. The
+main-folder guard's deny message gives its absolute path.
 
 ### git-flow guard (on once a flow is declared)
 

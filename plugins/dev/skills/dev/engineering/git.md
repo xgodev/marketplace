@@ -83,3 +83,32 @@ commit is the one change that lands outside the flow.
   fire on a merge into the default branch; when the flow merges work
   elsewhere, close by hand.
 - **A merged branch is deleted**, on the remote and locally.
+
+## 4. One issue, one clone -- start, siblings, close
+
+- **Start in a clone.** When the project isolates work (`.solvers/`, the
+  main-folder guard), each issue gets its own clone in
+  `.solvers/issue-<n>` -- its own `.git`, never `git worktree`. The dev
+  plugin ships `hooks/dev-rules/solver-setup.sh <name> <type>/issue-<n>`:
+  run from the main folder, it clones, cuts the branch from the flow's base
+  (the active release on `release-train`, `develop` on `gitflow`, `main`
+  for a fix), pushes it, runs the project's `"solver_setup"` and prints the
+  absolute `run:` line. Re-running it completes what is missing. Control
+  files (`.dev-rules/` sentinels) live in the clone, never in the main
+  folder.
+- **Sibling issues travel together.** An issue whose body starts with
+  `> **Sibling issues:** #X` (or `#X, #Y`) depends on work not merged yet:
+  merge `origin/<type>/issue-X` into your branch before the first change
+  and again before every commit, so both land consistent. A sibling branch
+  that does not exist yet is not an error -- merge it once it does.
+- **Closing is one ritual, all steps together:**
+  1. Set the milestone `vX.Y.Z` of the version that ships the change
+     (`gh issue edit <n> --milestone vX.Y.Z`). A close as not planned,
+     duplicate or superseded takes none.
+  2. Close the issue (by hand when `Closes #N` did not fire).
+  3. Delete the branch on the remote and locally.
+  4. Remove the clone -- only once the issue is CLOSED and the clone holds
+     nothing unpushed (`git -C .solvers/<name> status --porcelain` empty,
+     no commit ahead of its upstream, no stash). The clone of an open issue
+     is never removed, not even on a "clean up" request: it may hold the
+     only copy of work in progress.

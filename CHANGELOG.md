@@ -1,5 +1,48 @@
 # Changelog
 
+## [2.11.0]
+
+### Added
+
+- `dev` `hooks/dev-rules/solver-setup.sh <name> [<branch>] [--base <ref>]`
+  (issue #60): sets up a task's clone in one run from the main folder --
+  `.solvers/` ignored through `.git/info/exclude`, `origin` cloned into
+  `.solvers/<name>` (never a worktree), the branch cut from the declared
+  flow's base (`release-train`: the active release, i.e. the highest
+  `release/vX.Y.Z` with no tag, and `main` for `hotfix/*`; `gitflow`:
+  `develop`, and `main` for `bug/*`/`hotfix/*`; otherwise the default
+  branch), pushed with its upstream, the project's `"solver_setup"` run in
+  the clone, and the absolute `run:` line printed from `"solver_run"`.
+  Re-running it completes what is missing.
+- LAW 52 (flow): issue content lives in the issue -- history, diagnosis,
+  hypotheses and measurements go to `gh issue comment`; repo files state
+  only what is true now, with no `#N` (changelog and commits excepted).
+- LAW 53 (flow): a push the human must validate ships with its checklist,
+  in chat and on the issue -- the update command, the absolute `run:` line
+  and numbered items only a person can check; visual checks are the
+  agent's.
+- `engineering/git.md` section 4: one issue, one clone -- the setup
+  script, sibling issues (`> **Sibling issues:** #X` -> merge
+  `origin/<type>/issue-X` before work and before every commit), and the
+  close ritual (milestone, close, branch deleted on the remote and
+  locally, clone removed only once the issue is CLOSED and nothing is
+  unpushed; an open issue's clone is never removed).
+
+### Changed
+
+- `dev` main-folder guard: a Bash command that writes into the main tree
+  (redirect, `tee`, `touch`, `mkdir`, `sed -i`/`perl -i`, the target of
+  `cp`/`mv`/`install`/`ln`, `dd of=`) is denied like Edit/Write, each
+  target resolved against the `cd` in force where it appears; `.git/` and
+  the `.dev-rules/.off` kill switch stay writable, and a root
+  `.dev-rules/` sentinel is denied with a pointer to the clone's
+  `.dev-rules/`. The deny message names `solver-setup.sh` by its absolute
+  path. The write-target parsing moved to `lib/detect.sh`
+  (`dr_write_targets`), shared with the skill gate.
+- Repo `CLAUDE.md`: skill leaves are edited directly, and a rule an issue
+  asks for is written without an approval stop (the owner reviews the
+  commit).
+
 ## [2.10.0]
 
 ### Added

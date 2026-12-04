@@ -102,6 +102,27 @@ time-pressure, authority, or sunk-cost exception.
     a guess: in a real case the suspected slow database update took 0.3 s
     of a 1m44s run. The same line, after the change, is the proof of the
     gain.
+52. **Issue content lives in the issue.** The story of a change -- its
+    history, diagnosis, hypotheses, measurements, the "why we tried X" --
+    goes to the issue as a comment (`gh issue comment <n>`). Repo files
+    (`CLAUDE.md`, skills, docs, code comments, hooks) state only what is
+    true now, and carry no `#N`: a file that tells a story ages into a lie
+    the moment the code moves, and every reader of the file pays for it on
+    every load. The changelog and commit messages are the exception -- they
+    are history by design. Touching a file that tells a story or cites
+    `#N` -> move the story to its issue and keep the current fact.
+53. **A push the human must validate ships with its checklist.** When a
+    push carries a change only a person can confirm, the same message --
+    in the chat AND as a comment on the issue -- gives: the command to
+    update the main folder, the absolute `run:` line that starts the
+    change from its clone, then numbered `1. [ ]` items, each one thing to
+    check and what right looks like. The items cover only what a person
+    can judge (how it sounds, physical hardware, taste); everything the
+    agent can check itself is done before the push and not handed over.
+    Visual checks are the agent's: open the app from the clone with an
+    isolated HOME and a copy of the project, click through, capture, and
+    compare against the expected screen. No checklist -> the person is
+    left to guess what changed and how to see it.
 
 ## Known limitations
 

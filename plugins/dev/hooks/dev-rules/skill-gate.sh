@@ -43,31 +43,8 @@ targets=()
 if [ "$tool" = "Bash" ]; then
   cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty')"
   [ -n "$cmd" ] || exit 0
-  dr_shell_words "$cmd"
-  seg=(); redir=0
-  flush() { # the segment's command decides which of its words it writes
-    [ "${#seg[@]}" -gt 0 ] || return 0
-    local name="${seg[0]##*/}" w inplace=0
-    case "$name" in
-      tee) for w in "${seg[@]:1}"; do case "$w" in -*) ;; *) targets+=("$w") ;; esac; done ;;
-      sed|perl)
-        for w in "${seg[@]:1}"; do case "$w" in -i*|--in-place*) inplace=1 ;; esac; done
-        [ "$inplace" = 0 ] || for w in "${seg[@]:1}"; do case "$w" in -*) ;; *) targets+=("$w") ;; esac; done ;;
-      cp|mv|install|ln) [ "${#seg[@]}" -lt 3 ] || targets+=("${seg[${#seg[@]}-1]}") ;;
-      dd) for w in "${seg[@]:1}"; do case "$w" in of=*) targets+=("${w#of=}") ;; esac; done ;;
-    esac
-    seg=()
-  }
-  for w in ${DR_WORDS[@]+"${DR_WORDS[@]}"}; do
-    if [ "$redir" = 1 ]; then targets+=("$w"); redir=0; continue; fi
-    case "$w" in
-      *'>&'|*'<'*) continue ;;              # fd dup (2>&1) / input: not a file write
-      *'>'*) redir=1; continue ;;            # > >> >| &>: the next word is the file
-      ';'*|'&'*|'|'*|'('|')') flush; continue ;;
-    esac
-    seg+=("$w")
-  done
-  flush
+  dr_write_targets "$cmd"
+  targets=(${DR_TARGETS[@]+"${DR_TARGETS[@]}"})
 else
   fp="$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty')"
   [ -z "$fp" ] || targets=("$fp")

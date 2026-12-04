@@ -45,6 +45,11 @@ LAW numbers are global; the language leaves cite them.
   separate session in one line; create them only after the user's yes.
 - LAW 43 -- Measure each phase before optimizing; change what the numbers
   point at.
+- LAW 52 -- Issue content lives in the issue: history, diagnosis and
+  "why" go to `gh issue comment`; repo files state only what is true now.
+- LAW 53 -- A push the human must validate ships with its checklist (chat
+  and issue): update command, absolute `run:` line, numbered items only a
+  person can check; visual checks are the agent's.
 
 ## Design -- `rules/design.md` (every change)
 

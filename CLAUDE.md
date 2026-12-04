@@ -120,9 +120,10 @@ repos. Read them before changing anything.
   are grouped by area (`hooks/quality-gate/`, `hooks/dev-rules/` with its
   `lib/`) under `plugins/dev/`, and `plugins/dev/hooks/test/` covers all of
   them.
-- **Editing/authoring ANY file under `plugins/*/skills/` is gated** on the writing-skills
-  workflow (subagent baseline BEFORE writing) -- leaves (`rules.md`,
-  `index.md`, references) included, not just `SKILL.md` (1.12.0 loophole). The `skill-rules` skill in
+- **Editing/authoring ANY file under `plugins/*/skills/`** -- leaves
+  (`rules.md`, `index.md`, references) included, not just `SKILL.md` --
+  is done directly, by owner decision: no subagent baseline before
+  writing (it cost more tokens than the edits it checked). The `skill-rules` skill in
   this very repo defines the portability law every skill here must obey
   (no `/Users/<name>`, no absolute paths to other repos, no pinned
   versions) -- run its pre-publish grep against `plugins/*/skills/` before commit.
@@ -221,18 +222,24 @@ repos. Read them before changing anything.
 
 - The hooks make RED-first deterministic: production edits blocked until a
   failing test exists (sentinels under `<workspace>/.dev-rules/`, scoped to the
-  `.solvers/<name>/` or root the call targets -- issue #26). Behavior
+  `.solvers/<name>/` or root the call targets). Behavior
   and per-repo opt-out are documented in `docs/dev-rules.md` -- keep code
   and doc in lockstep.
-- The skill gate (`skill-gate.sh`, issue #65) denies writing a code file
+- The skill gate (`skill-gate.sh`) denies writing a code file
   until the session transcript shows a `Skill` call with `dev:dev` and with
   every skill the project lists in `.dev-rules.json` `"required_skills"`
   (generic -- the plugin names no project's skills); no sentinel unlocks it, only the kill switches or `"skill_gate": false`.
-- The build-lock guard (`build-lock-guard.sh`, issue #59) is opt-in
+- The build-lock guard (`build-lock-guard.sh`) is opt-in
   (`"build_lock": true`): it denies a bare `cargo build`/`go test`/... and
   points to the shipped wrapper `build-locked.sh` (machine-wide lock with
-  stale takeover). The wrapper is the only script a user runs by hand;
-  keep its usage and the guard's deny message in step.
+  stale takeover); keep its usage and the guard's deny message in step.
+- The main-folder guard (`main-folder-guard.sh`, opt-in) denies writes to
+  the main tree by Edit/Write AND by Bash (targets parsed by
+  `dr_write_targets` in `lib/detect.sh`, shared with the skill gate), and
+  points to `solver-setup.sh`, which clones, branches from the flow's base,
+  pushes and runs the project's `"solver_setup"`. `build-locked.sh` and
+  `solver-setup.sh` are the scripts a user runs by hand; keep their usage
+  and the deny messages that name them in step.
 - Hook changes require running `plugins/dev/hooks/test/*.sh` (all green) before commit.
 
 ### dev skill leaves (`plugins/dev/skills/dev/`)
@@ -253,7 +260,7 @@ repos. Read them before changing anything.
   `engineering/rules/` (flow, design, quality, testing, errors,
   architecture, debugging), and that group's rationalizations + red flags in
   `engineering/rules/excuses/<group>.md` -- opened on demand, so the
-  every-change reads (flow, design, quality) stay small (issue #57). A new
+  every-change reads (flow, design, quality) stay small. A new
   LAW takes the next global number (the language leaves cite by number --
   never renumber), lands in one group, its excuses in that group's
   excuses file, and gets its index line in the same commit.
@@ -263,8 +270,9 @@ repos. Read them before changing anything.
   package, library or idiom) AND its Go-concrete shape saying HOW
   in `golang/index.md` (same LAW number), illustrated with real examples
   from the owner's Go projects (no internal names -- see the proprietary
-  rule). The draft of both is shown to the owner in chat first; nothing is
-  written to `skills/` until the owner confirms it.
+  rule). The owner delegated the approval: when an issue asks for a rule,
+  the agent drafts it and writes it straight away, without stopping to ask;
+  the owner reviews the commit. The issue's text is the brief.
 
 ### jovee (`plugins/jovee/`)
 
