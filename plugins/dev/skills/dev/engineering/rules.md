@@ -51,6 +51,11 @@ LAW numbers are global; the language leaves cite them.
 - LAW 53 -- A push the human must validate ships with its checklist (chat
   and issue): update command, absolute `run:` line, numbered items only a
   person can check; visual checks are the agent's.
+- LAW 56 -- The running app is shared: another instance open means wait;
+  drive only your own PID; run yours on an isolated HOME with a copy of
+  the user's projects.
+- LAW 57 -- Forward only: fix on top, never revert or delete your own
+  work; delete only the literal scope; no regex/`sed` sweeps of content.
 
 ## Design -- `rules/design.md` (every change)
 

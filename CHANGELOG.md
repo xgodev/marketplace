@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.13.0]
+
+### Added
+
+- LAW 56 (flow, issue #63): the running app is shared -- check that no
+  other instance runs before launching it or a probe on a shared device
+  or port (`pgrep -f` on the build output), confirm a port's listener is
+  your own PID before driving it (`lsof -iTCP:<port> -sTCP:LISTEN`), never
+  kill or drive another's instance, close your own when the round ends,
+  and run yours on an isolated HOME with a copy of the user's projects.
+- LAW 57 (flow): forward only -- a wrong change is fixed on top, never by
+  reverting the commit or deleting the files; a delete removes only the
+  literal scope asked; a change across many files reads and edits each
+  occurrence, never a regex or `sed` sweep.
+
 ## [2.12.0]
 
 ### Added

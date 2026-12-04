@@ -127,6 +127,26 @@ time-pressure, authority, or sunk-cost exception.
     isolated HOME and a copy of the project, click through, capture, and
     compare against the expected screen. No checklist -> the person is
     left to guess what changed and how to see it.
+56. **The running app is shared: another instance open means wait.**
+    Before launching the app, or a probe that opens a shared resource (an
+    audio or video device, a serial port, a fixed network port), check
+    that no other instance runs -- `pgrep -f` on the build output paths.
+    Before driving a running app through its port (MCP, HTTP, gRPC),
+    confirm the listener is your own process (`lsof -iTCP:<port>
+    -sTCP:LISTEN` shows the PID you started). Another instance belongs to
+    the user or to another session: never kill it, never drive it -- wait,
+    or ask. Close your own when the round ends (LAW 3). The app you launch
+    runs with an isolated HOME holding a COPY of the user's projects --
+    never an empty project, which hides what the user sees, and never the
+    user's real config, which your run would rewrite.
+57. **Forward only, and only what was asked.** A wrong change of yours is
+    fixed by a new change on top -- never by reverting the commit or
+    deleting the files you made: the revert erases what was right along
+    with what was wrong, and work others built on it. A delete removes the
+    literal scope the user named, nothing around it. A change across many
+    files (a rename, a format migration) is done by reading each
+    occurrence and editing it -- never by a regex or `sed` sweep, which
+    rewrites what nobody read.
 
 ## Known limitations
 

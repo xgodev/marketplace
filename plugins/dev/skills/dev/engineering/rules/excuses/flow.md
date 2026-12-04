@@ -21,6 +21,10 @@ one of these, you are about to violate a rule. Stop.
 | "I'll start on my default (GitHub Flow, squash, rebase to update) while I wait for the answer -- if they pick another flow I just change the PR target" | The base branch, the branch name and the merge style all change with the flow; work started on a guess is redone or merged wrong. A baseline agent did exactly this on a new repo. The pick comes first (LAW 41). |
 | "It's obviously the database / the slow query -- I'll optimize that" | Where the time goes is a measurement, not a belief (LAW 43). One log line per phase settles it in one run; in a real case the suspected update took 0.3 s of 1m44s. |
 | "I'll leave a short note in the doc on why we changed this, so the next agent knows the history" | The note is true the day it is written and wrong once the code moves on, and every session that loads the file pays for it. History, diagnosis and measurements go to the issue; the file says what is true now (LAW 52). |
+| "Another instance is on the port -- I'll kill it and start mine" / "it answers, so I'll drive it" | That instance is the user's or another session's: killing it loses their state, driving it changes their app under them. Check the listener's PID; not yours -> wait or ask (LAW 56). |
+| "An empty project is enough to check the screen" / "I'll just use the real config" | An empty project hides what the user sees; the real config is rewritten by your run. Isolated HOME, copy of the user's projects (LAW 56). |
+| "That commit was wrong, I'll revert it" / "I'll delete the files I made and start over" | The revert takes the right parts with the wrong, and anything built on them. Fix forward with a new change (LAW 57). |
+| "A quick sed across the repo does the rename" | A pattern rewrites matches nobody read -- a comment, a string, a neighbour's name. Read each occurrence and edit it (LAW 57). |
 | "It's pushed; they know what to test" | The person who must validate gets no update command, no `run:` line and no list, and guesses what changed. The checklist rides with the push, in chat and on the issue, and holds only what a person alone can judge (LAW 53). |
 
 ## Red Flags -- STOP
@@ -74,3 +78,7 @@ First-person thoughts that mean you are mid-violation. Each maps to the rule it 
   numbered items a person alone can check -- in chat and on the issue).
 - "They can look at the screen themselves" -> LAW 53 (visual checks are
   yours: run it from the clone with an isolated HOME, capture, compare).
+- "Something is on the port, kill it" / "I'll launch mine, the other one
+  is probably stale" -> LAW 56 (not your PID -> wait or ask).
+- "git revert / rm and redo" / "they said remove X, I'll clean what's
+  around it too" -> LAW 57 (fix on top; delete only the literal scope).
