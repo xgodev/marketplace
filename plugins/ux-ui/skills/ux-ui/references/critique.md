@@ -27,6 +27,33 @@ Distributed teams often cannot gather synchronously. Async critique uses Figma c
 
 Before exposing work to others, designers should run a structured self-critique against a checklist. This is not about catching every issue -- it is about eliminating the obvious ones so that group critique time is spent on genuinely hard problems. A strong self-critique checklist covers: Does this design handle empty states, loading states, and error states? Is the visual hierarchy clear within 3 seconds? Does the primary action have the strongest affordance on the screen? Are labels written in user language rather than system language? Does this meet WCAG AA contrast and target size requirements? Read every text on the screen: does each one say something no control next to it already shows? Delete every one that can go without the screen losing information (`references/visual.md`, On-Screen Text). Self-critique builds the habit of evaluation rigor that transfers to every other critique format.
 
+### Judging a Headless Render (PNG)
+
+A screen rendered without a window (a test or a capture script writing a
+PNG) is looked at before it is shown to anyone or called done -- an agent
+that reports a render it has not opened is guessing. Open it at 100% and
+check, in order:
+
+1. **It rendered.** A blank, single-colour or tiny image is a render
+   failure (wrong size, missing font, no data), not a design.
+2. **Size.** The image is the window size the screen is meant for; check
+   the smallest supported size too.
+3. **Edges.** Nothing is cut at the edges: no clipped text, half a
+   control, or a popup past the border (Screen Rules in
+   `references/visual.md`).
+4. **Text.** Every text is legible, in the intended font -- no boxes for
+   missing glyphs, no overlap, no ellipsis on a label that has room.
+5. **Theme.** Colours are the theme's, in the mode under test (light or
+   dark); a colour that matches neither is a literal (Screen Rules).
+6. **States.** Each state the change touches has its own render: empty,
+   loading, error, filled, the longest realistic text.
+7. **Before and after.** Compare with the render of the same screen
+   before the change, side by side; every difference is one the change
+   meant.
+
+A render proves the look only; a change in behavior is driven in the
+running app (Screen Rules).
+
 ## Liz Lerman's Critical Response Process
 
 Liz Lerman developed the Critical Response Process in the performing arts, and it has been widely adopted in design because it solves the core problem of critique: how to deliver honest, useful feedback without triggering defensiveness that closes the presenter's mind. The process has four steps, executed in strict order.

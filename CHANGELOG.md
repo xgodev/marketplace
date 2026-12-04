@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.14.0]
+
+### Added
+
+- `ux-ui` Screen Rules (`references/visual.md`, issue #64): an
+  interaction change is verified by driving it in the running app; one
+  select component for the whole app; a mockup restyles the real screen
+  and invents no UI; nothing leaves the window; a refused action says so
+  on the screen; colours from theme tokens only; every control is drawn,
+  never a sprite.
+- `ux-ui` Judging a Headless Render (`references/critique.md`): the
+  seven checks a PNG passes before it is shown -- it rendered, size,
+  edges, text, theme, states, before and after.
+
 ## [2.13.0]
 
 ### Added

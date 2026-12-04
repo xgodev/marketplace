@@ -177,6 +177,44 @@ says what no control next to it already says.
 - The accessibility side of the same fault (two nodes with one name) is in
   `references/a11y.md`.
 
+## Screen Rules -- Before It Ships
+
+Read with On-Screen Text before drawing a screen; the render check that
+proves them is in `references/critique.md` (Judging a Headless Render).
+
+- **An interaction change is verified by driving it.** A change to how
+  the screen responds -- click, drag, hover, focus, keyboard, scroll,
+  resize -- is checked in the running app, doing the action. **Why:** a
+  static render shows the look, never the behavior; a screen that renders
+  right can still ignore the click.
+- **One select component for the whole app.** Every choice from a list
+  uses the same select component. **Why:** a second, hand-made select
+  drifts from the first in keyboard handling, focus, sizing and look, and
+  every fix lands in one of them only.
+- **A mockup restyles the real screen.** It starts from the screen as it
+  is (a capture of it, or its current layout) and changes how it looks;
+  it never draws a control, panel or feature the app does not have.
+  **Why:** an invented element reads as a promise, and gets built because
+  it was in the picture.
+- **Nothing leaves the window.** Every menu, popover, tooltip, dropdown
+  and dialog fits inside the window at every size the app supports; one
+  that would cross an edge flips or shifts inward, and text wraps or
+  truncates with an ellipsis instead of being cut by the edge. **Why:**
+  the part outside the window cannot be read or clicked.
+- **A refused action says so on the screen.** When the app refuses what
+  the user did (invalid input, a locked state, a missing device), the
+  screen says what was refused and why, where the user is looking.
+  **Why:** a silent no-op, or a line only in a log, looks like a broken
+  control.
+- **Colours come from theme tokens only.** No colour literal outside the
+  theme; a colour the theme lacks is a new token, named for its role
+  (Design Token Integration in `references/components.md`). **Why:** a
+  literal ignores the theme switch and the next palette change.
+- **Every control is drawn, never a sprite.** Knobs, sliders, meters,
+  switches and buttons are drawn by code from the theme's tokens; images
+  are for content (photos, artwork), not for controls. **Why:** a bitmap
+  control does not follow the theme, the scale factor or its own states.
+
 ## Elevation and Depth
 
 ### Elevation System

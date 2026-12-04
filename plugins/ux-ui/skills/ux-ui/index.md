@@ -29,8 +29,9 @@ Stacks: `react`, `nextjs`, `vue`, `svelte`, `astro`, `swiftui`, `react-native`, 
 ## Methodology -- judgment (read the leaf)
 
 Drawing or redrawing a screen: read `references/visual.md` (hierarchy,
-on-screen text) before the first draft, and run the self-critique in
-`references/critique.md` before delivering it.
+on-screen text, screen rules) before the first draft, and run the
+self-critique in `references/critique.md` (a headless render is judged
+there) before delivering it.
 
 | Context | Reference |
 |---|---|
