@@ -86,6 +86,12 @@ let n = XRUNS.load(Ordering::Relaxed);
   (`#[cfg(test)] #[path = "x_tests.rs"] mod tests;`). A cut by line range that
   drops it compiles the tests, mocks included, into the library with no
   error -- only dead-code warnings that point at the test file.
+- **Splitting code behind `cfg`.** A green build on the dev OS proves
+  nothing about the other platform. Each new `mod` carries the same `cfg`
+  as the file it came from; a `mod x;` inserted right after a
+  `#[cfg(...)]` steals that attribute from the next module; the `use`
+  lines of each new file exist under the same `cfg`. Build every target
+  OS the crate supports before calling the split done.
 
 ## fmt (only the files you changed)
 
@@ -169,25 +175,71 @@ pressure, is a refactor of every import.
   target dir cargo reuses a compiled build script or build-dependency
   across clones, and `env!` keeps the path of the clone that compiled it.
 
-### Build machine
+### Build machine -- one build path, one build at a time
 
 - `sccache` as `rustc-wrapper` in `~/.cargo/config.toml`, its cache
   (`SCCACHE_DIR`, `SCCACHE_CACHE_SIZE`) on a disk with room for every
   clone.
-- sccache does NOT share third-party crates across clones: the target
-  dir's absolute path is part of the key. The sharing comes from one
-  `target-dir` in `~/.cargo/config.toml` for every workspace.
-- Gotcha of the shared target: a workspace crate gets the same metadata
-  hash in every clone of the repo, so two clones building at once
-  overwrite each other's `lib<crate>-<hash>.rlib` -- E0432/E0425 on
-  symbols that exist. A clone that must build in parallel uses its own
-  `CARGO_TARGET_DIR`. To recover, `cargo clean -p <broken-crate> -p
-  <crate-using-it>`; touching the sources is not enough.
-- One cargo build at a time per machine: a wrapper script takes a
-  machine-wide lock around cargo, and an agent hook denies a bare
-  `cargo build`/`test`/`check` so every build goes through it.
-- Measure before and after a split: touch one leaf `.rs`, `time cargo
-  build`, both numbers in the PR. A split without numbers is a guess.
+- sccache puts the target dir's absolute path, and every `OUT_DIR` under
+  it, in its key. A per-clone `CARGO_TARGET_DIR` therefore means no clone
+  reuses another clone's cache (measured: 2.5% hits, ~14 min first
+  builds). Every clone compiles from ONE fixed path, and one cargo build
+  runs at a time per machine: a wrapper script takes a machine-wide lock
+  around cargo, and an agent hook denies a bare `cargo build`/`test`/
+  `check` so every build goes through it.
+- **The fixed path.** Before cargo runs, the wrapper copies the clone's
+  files into one build folder (e.g. `.solvers/.build`): a changed file
+  gets a new mtime, an unchanged file keeps its old one. Cargo then never
+  builds another clone's code, and sccache sees the same paths for every
+  clone. The binary that `run` starts is copied out to the clone's own
+  `target/`, so the next build cannot overwrite an app that is open.
+- **One build folder per clone, swapped in.** A single shared folder
+  still recompiles every crate where two branches differ, plus build
+  scripts and the link, on every switch (measured: 76 s to go back to a
+  branch nothing changed in, with 100% cache hits). Each clone keeps its
+  own folder, parked in `.build-slots/<clone>` and renamed into the fixed
+  path under the lock. A new clone starts from a copy-on-write copy of the
+  last build -- `cp -c -R` on APFS, `cp -a --reflink=always` on Linux --
+  which costs no disk until they differ. Folders of removed clones are
+  deleted, and the least recently used go while free disk is under a
+  floor. Measured: back to a built branch in 3-4 s.
+- If two builds ever ran at once on the same path, a workspace crate's
+  `lib<crate>-<hash>.rlib` (same hash in every clone) is overwritten:
+  E0432/E0425 on symbols that exist. Recover with `cargo clean -p
+  <broken-crate> -p <crate-using-it>`; touching the sources is not enough.
+- **A build script never writes into a folder another crate watches.**
+  `rerun-if-changed` on a DIRECTORY takes the newest mtime of everything
+  inside, the directory entries included. A tool that replaces a file
+  (`msgfmt -o` writes a new inode) bumps the folder's mtime, and every
+  crate watching it rebuilds next time (measured: a `.mo` written into
+  `translations/` rebuilt 120 crates, 47 s; fixed, 6 s). Generated files
+  go to `OUT_DIR`. One that must live in the source tree is written over
+  in place, only when the bytes differ, with its mtime set to its
+  source's. Find the culprit with
+  `CARGO_LOG=cargo::core::compiler::fingerprint=info cargo build` and
+  look for "stale".
+- **Git dependencies on a branch are followed cheaply.** Before each
+  build, `git ls-remote` each `branch =` dependency once and run
+  `cargo update -p <name>` only for those whose tip moved. When the
+  remote is unreachable, warn and build with the pinned commit.
+- **Unused dependencies are checked, and the check fails the build.** A
+  declared dependency rebuilds the crate, and every crate above it,
+  whenever it changes, used or not. The check flags a dependency no
+  source names, a `[dependencies]` entry only tests use (it moves to
+  `[dev-dependencies]`), and a `[build-dependencies]` entry `build.rs`
+  never names; it exits 1 on any finding.
+- **The gate tests only the affected packages.** From `git diff
+  --name-only BASE...HEAD` and `cargo metadata`: the packages that own a
+  changed file plus every workspace package that depends on them,
+  dev-dependencies included. A change to the root `Cargo.toml`, the
+  `Cargo.lock` or the cargo config means ALL packages; docs, CI or script
+  changes alone mean none.
+- **Measure a round trip, not one build.** Before saying builds are fast,
+  time A -> B -> A with real branches and count the crates recompiled at
+  each step (`cargo build 2>&1 | grep -c Compiling`). One build after
+  touching a leaf `.rs` hides the cost of switching branches. Both
+  numbers, before and after, go in the PR; a build change without them is
+  a guess.
 
 ### Review flags (block the change)
 
@@ -195,6 +247,9 @@ pressure, is a refactor of every import.
 - A crate past ~5k hand-written lines, or a change that pushes one past.
 - Logic in the bin crate.
 - `env!` for a path in `build.rs` or in a build-dependency.
+- A per-clone `CARGO_TARGET_DIR`, or a cargo call that bypasses the
+  build wrapper and its lock.
+- A build script that writes into a source folder another crate watches.
 - A test-only window or harness inside a production UI crate.
 - Any break of "Crate coupling" below.
 
@@ -261,6 +316,14 @@ so both are written by hand and checked by a machine.
 - "The adapter is tiny, it can sit next to `include_modules!`" -> then
   every adapter edit recompiles the whole generated window; it goes in
   its own crate.
-- "sccache already caches the deps across clones" -> not across target
-  dirs; one shared `target-dir`, a per-clone one only to build in
-  parallel.
+- "sccache already caches the deps across clones" -> only when every
+  clone builds at the same path; a per-clone target dir misses the cache
+  on every crate.
+- "A per-clone `CARGO_TARGET_DIR` lets the clones build in parallel" ->
+  2.5% cache hits; one fixed path, one build at a time, one parked folder
+  per clone.
+- "I timed one build after touching a file, builds are fast" -> time the
+  round trip A -> B -> A between real branches.
+- "The build script can drop the generated file next to its source" ->
+  `OUT_DIR`; a file replaced in a watched folder rebuilds every crate
+  watching it.

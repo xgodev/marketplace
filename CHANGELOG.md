@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.9.0]
+
+### Added
+
+- `dev` Rust leaf, "Build machine -- one build path, one build at a time"
+  (issue #58):
+  - Fixed: the per-clone `CARGO_TARGET_DIR` advice is gone. sccache keys
+    on the target path and every `OUT_DIR`, so per-clone targets meant
+    2.5% cache hits; every clone now compiles from one fixed path, one
+    build at a time.
+  - The fixed build path (changed files get a new mtime, the run binary
+    copied out to the clone's `target/`) and one parked build folder per
+    clone swapped in under the lock, seeded by a copy-on-write copy
+    (back to a built branch in 3-4 s instead of 76 s).
+  - The build-script trap: `rerun-if-changed` on a directory and a tool
+    that replaces a file inside it; generated files go to `OUT_DIR`; the
+    fingerprint log that finds the culprit.
+  - Branch git dependencies followed with `git ls-remote` + `cargo update
+    -p` on the moved ones only; an unused-dependency check that fails the
+    build; the gate testing only the affected packages; measuring a round
+    trip A -> B -> A, not one build.
+  - "Splitting a file": code behind `cfg` keeps its `cfg` on each new
+    module and its `use` lines.
+  - New review flags and red flags for all of the above; the `dev` door's
+    Rust row names them.
+
 ## [2.8.0]
 
 ### Added
