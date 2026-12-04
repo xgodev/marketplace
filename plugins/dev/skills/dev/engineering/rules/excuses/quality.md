@@ -14,10 +14,13 @@ forming one of these, you are about to violate the LAW. Stop.
 | "I want to try it tonight / keep it simple" | The bounded version is the same size of code -- a stream is one loop. A deadline does not remove a characteristic. |
 | "CWE is a security list, this is not a security change" | CWE covers reliability, efficiency and maintainability too -- that is what the CISQ view (ISO/IEC 5055) is. |
 | "Not applicable" with no reason | Every characteristic gets a target or an observable reason. "N/a" without one is a skipped check. |
+| "It's only a warning, the build passes" / "the file already had warnings" | A warning is fixed in the change that causes it; existing ones only go down (LAW 55, LAW 54). A silenced one is silenced at its line with the reason. |
 
 ## Red Flags -- STOP
 
 - "Read it all into memory, it is simpler" -> item 2 (CWE-400, CWE-770).
+- "I'll allow this lint for the whole file/crate" -> LAW 55 (per line,
+  with the reason).
 - "Same pattern as the existing code" without checking that code -> LAW 40.
 - "It costs N MB / N seconds, acceptable" -> item 2, capacity: bound it.
 - "Performance is a later optimization" -> item 2 is a characteristic,

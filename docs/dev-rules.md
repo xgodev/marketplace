@@ -344,9 +344,11 @@ there it only warns). Disable per repo with `"skill_gate": false`.
 
 ### line-cap guard (on by default)
 
-Denies `Edit`/`Write` that would GROW a source file already over its line
-cap, forcing a split BEFORE the file gets bigger. Shrinking edits and split
-rewrites always pass, as do new files, test files, and docs/config. Caps:
+Denies `Edit`/`Write` that would GROW a source file to over its line cap
+-- a file already over it, an edit that takes a file past it, or a new
+file born over it -- forcing a split BEFORE the file gets bigger: the
+agent side of the debt ratchet (LAW 54). Shrinking edits and split
+rewrites always pass, as do test files and docs/config. Caps:
 per-extension via `"line_caps"`, global default via `"line_cap_default"`
 (built-in default: 500). Disable with `"line_cap_guard": false`.
 

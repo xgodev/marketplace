@@ -71,7 +71,13 @@ Rust, shell, anything.
   moving a large function unchanged into its own file lowers the old
   file's line count and splits nothing. The split extracts cohesive
   parts, each named and testable on its own; a new file holding one giant
-  function has not been split.
+  function has not been split. Every production file opens with its
+  responsibility in one sentence, in the language's comment syntax
+  (`Responsibility: <one sentence>`) -- no "and", no list. A sentence
+  that needs either is two files; a new responsibility goes in a new
+  file, never at the end of an open one. The header makes this rule
+  checkable: a reviewer, a validator script or an agent reads it before
+  the body.
 - **Library before custom (do not reinvent the wheel)** -- Before writing
   N lines, search if a well-maintained library already solves the problem.
   If a battle-tested lib makes the code smaller, clearer, and removes a
@@ -117,6 +123,19 @@ Rust, shell, anything.
     with the code is a defect. The README says what the service is, how to
     run it locally with no infra (LAW 8), its config keys, and where the
     docs live.
+54. **Debt only shrinks (the ratchet).** A limit the code base does not
+    meet yet -- a line cap, a lint, a coupling rule -- is held by a
+    ratchet, never waived: today's offenders are written down (a baseline
+    list of file and size, or a script that counts the offenders and exits
+    with the count) and CI fails when the debt grows. For a line cap: a new
+    file over the cap fails; a listed file that grew fails; a listed file
+    that shrank lowers its baseline in the same commit; a listed file back
+    under the cap fails until its line is deleted; a file is never added
+    to the list. A counter for a legacy violation (state changed outside a
+    command, LAW 33; a warning, LAW 55) only goes down. Test files have no
+    line cap. The dev plugin's line-cap guard holds the agent side: a
+    write that grows a source file to over its cap -- a new file included
+    -- is denied.
 
 ## Excuses and red flags
 

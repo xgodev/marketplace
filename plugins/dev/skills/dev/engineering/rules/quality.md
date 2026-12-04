@@ -31,6 +31,13 @@ time:
     BEFORE reuse, and a defect found there is fixed or bypassed with a
     correct variant -- never extended to the new feature. A change that
     touches only docs, comments, or formatting is exempt.
+55. **Zero warnings.** The build, the linters and the test run end with
+    no warning. A warning is fixed in the change that causes it; one that
+    must stay is silenced at its single line, naming the check and the
+    reason (LAW 16) -- never for a whole file, module or project. Warnings
+    the code base already has are debt under LAW 54: their count only goes
+    down. A list of forty warnings nobody reads is how the one that
+    matters ships unread.
 
 ## The checklist
 

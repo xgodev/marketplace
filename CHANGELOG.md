@@ -1,5 +1,42 @@
 # Changelog
 
+## [2.12.0]
+
+### Added
+
+- LAW 54 (design, issue #61): debt only shrinks -- a limit the code base
+  does not meet yet is held by a ratchet (a baseline list, or a script
+  that counts the offenders); for a line cap, a new file over it fails, a
+  listed file that grew fails, one that shrank lowers its baseline in the
+  same commit, one back under the cap leaves the list, and nothing joins
+  it.
+- LAW 55 (quality): zero warnings; a warning that must stay is silenced at
+  its line with the reason; existing ones only go down. Go
+  (`go vet`, `golangci-lint`) and Rust (`cargo clippy --all-targets`,
+  `-D warnings` in CI) shapes.
+- One Responsibility Per File: every production file opens with its
+  responsibility in one sentence, no "and", no list (Go: above `package`
+  with a blank line between, so it is not the package doc).
+
+### Changed
+
+- LAW 2: a user-facing change is done when every user-facing surface (the
+  README in each language, the site, in-app help) says it, and a new
+  screen or string updates every translation catalog in the same change.
+- LAW 12: each kind of background work gets its own queue and workers.
+- LAW 21: no device, vendor or model name mapped to behavior, and no
+  hardcoded device-dependent value (sample rate, buffer size, density):
+  every calculation uses the value the device negotiated.
+- LAW 25: an app's setting goes to the project file when it must travel
+  with it, otherwise to the per-machine config.
+- LAW 33: every state change is one command shared by every door, the GUI
+  included; no business rule in the GUI, no UI framework in the core.
+- Rust: `mod.rs` and `lib.rs` hold declarations and re-exports only, under
+  100 lines.
+- `dev` line-cap guard: a write that grows a source file to over its cap
+  is denied -- a new file born over the cap and an edit that takes a file
+  past it included (before, only growth of a file already over it was).
+
 ## [2.11.0]
 
 ### Added

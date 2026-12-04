@@ -32,7 +32,8 @@ LAW numbers are global; the language leaves cite them.
 
 - LAW 1 -- RED-first TDD: write the test, run it, see it fail for the right
   reason, only then production code.
-- LAW 2 -- Docs synced in the same commit as the change they describe.
+- LAW 2 -- Docs synced in the same commit as the change they describe;
+  every user-facing surface and translation catalog included.
 - LAW 3 -- Verify before claiming done: run it, read the output, tear down
   what you launched.
 - LAW 10 -- Fix tooling at the source repo, never the cache.
@@ -65,8 +66,9 @@ LAW numbers are global; the language leaves cite them.
 - Safe Refactoring -- one concern per commit; every caller updated in the
   same change; verified across the whole project; test code stays
   test-only after a split.
-- One Responsibility Per File -- small units; a growing switch is split
-  behind an interface; moving a big function whole is not a split.
+- One Responsibility Per File -- small units, each opening with its
+  one-sentence responsibility; a growing switch is split behind an
+  interface; moving a big function whole is not a split.
 - Library before custom -- look for a maintained library first.
 - Designed for testability -- testable without network, database, wall
   clock, or filesystem.
@@ -75,12 +77,16 @@ LAW numbers are global; the language leaves cite them.
 - LAW 38 -- Every exported unit documents its contract.
 - LAW 39 -- Technical docs live in the repo, diagrams as text, updated
   with the code.
+- LAW 54 -- Debt only shrinks: a limit not met yet is held by a ratchet
+  (baseline list or offender count that CI keeps from growing).
 
 ## Quality -- `rules/quality.md` (every change)
 
 - LAW 40 -- Every change meets the nine ISO/IEC 25010 quality
   characteristics, checked against their CWE defect entries before writing
   and before delivery -- reused existing code included.
+- LAW 55 -- Zero warnings; one that must stay is silenced at its line,
+  with the reason.
 
 ## Testing -- `rules/testing.md` (writing, changing, or skipping a test)
 
@@ -106,15 +112,18 @@ LAW numbers are global; the language leaves cite them.
 
 - LAW 8 -- Local-runnable: boots with zero external infra.
 - LAW 9 -- Port against the live source of truth, and prove it answered.
-- LAW 12 -- Concurrency is a premise, not an optimization.
+- LAW 12 -- Concurrency is a premise, not an optimization; each kind of
+  background work has its own queue.
 - LAW 19 -- Platform before code: propose the platform option to the user
   before coding a cross-cutting concern.
 - LAW 20 -- Three layers, dependencies point inward.
-- LAW 21 -- Nothing bound to a vendor.
+- LAW 21 -- Nothing bound to a vendor, a device name, or a hardcoded
+  device value.
 - LAW 22 -- Every dependency is an interface; the contract lives alone.
 - LAW 23 -- Inversion of control.
 - LAW 24 -- One responsibility, one file, one public method.
-- LAW 25 -- Everything operable is configurable, by convention.
+- LAW 25 -- Everything operable is configurable, by convention; project
+  file vs per-machine config.
 - LAW 26 -- Stateless processes.
 - LAW 27 -- Operable lifecycle: liveness, readiness, graceful drain.
 - LAW 28 -- Contract first.
@@ -122,7 +131,8 @@ LAW numbers are global; the language leaves cite them.
 - LAW 30 -- Build on the market framework; extend it, never leave it.
 - LAW 31 -- The language fits the problem; propose it with its reason.
 - LAW 32 -- Persistence fits the access pattern; propose the store.
-- LAW 33 -- Many doors: one service, a thin adapter per protocol.
+- LAW 33 -- Many doors: one service, a thin adapter per protocol; every
+  state change is one command shared by all doors, the GUI included.
 - LAW 34 -- Messaging is a contract; propose the broker.
 - LAW 35 -- Observable by default: traces, metrics, APM, logs everywhere.
 - LAW 36 -- Everything behind a feature flag.

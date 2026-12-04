@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # dev-rules line-cap guard (language-agnostic, on by default).
-# Denies Edit/Write that GROW a source file already over its line cap,
-# forcing a split BEFORE the file gets bigger. Shrinking edits/writes
-# (the split itself) always pass, as do new files, test files, and
-# docs/config.
+# Denies Edit/Write that GROW a source file to over its line cap -- a file
+# already over it, one an edit takes past it, or a new file born over it --
+# forcing a split BEFORE the file gets bigger (the debt ratchet: debt only
+# shrinks). Shrinking edits/writes (the split itself) always pass, as do
+# test files and docs/config.
 # Per-repo tuning in .dev-rules.json:
 #   "line_cap_guard": false            -> disable entirely
 #   "line_cap_default": 800            -> global default cap (default 500)
@@ -29,7 +30,6 @@ dr_enabled || exit 0
 
 target="$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty')"
 [ -n "$target" ] || exit 0
-[ -f "$target" ] || exit 0   # new files always pass
 
 rel="${target#"$proj"/}"
 case "$rel" in .solvers/*/*) rel="${rel#.solvers/*/}" ;; esac
@@ -42,20 +42,20 @@ cap="$(dr_config ".line_caps[\"$ext\"]" '')"
 [ -n "$cap" ] || cap="$(dr_config '.line_cap_default' '500')"
 case "$cap" in ''|*[!0-9]*) exit 0 ;; esac
 
-lines="$(wc -l < "$target" | tr -d ' ')"
-[ "$lines" -gt "$cap" ] || exit 0
+lines=0
+[ ! -f "$target" ] || lines="$(wc -l < "$target" | tr -d ' ')"
 
-# Over the cap: allow only operations that do not grow the file.
+# Lines after the operation; only growth to over the cap is denied.
 if [ "$tool" = "Edit" ]; then
   growth="$(printf '%s' "$input" | jq -r '
     def nl(s): (s // "" | [scan("\n")] | length);
     nl(.tool_input.new_string) - nl(.tool_input.old_string)')"
-  [ "${growth:-0}" -gt 0 ] || exit 0
+  after=$((lines + ${growth:-0}))
 else
-  new_lines="$(printf '%s' "$input" | jq -r '.tool_input.content // "" | [scan("\n")] | length')"
-  [ "${new_lines:-0}" -gt "$lines" ] || exit 0
+  after="$(printf '%s' "$input" | jq -r '.tool_input.content // "" | [scan("\n")] | length')"
 fi
+[ "${after:-0}" -gt "$lines" ] && [ "${after:-0}" -gt "$cap" ] || exit 0
 
-jq -nc --arg r "File over its line cap (dev-rules line-cap guard): $rel has $lines lines, cap for $ext is $cap. Do NOT decide alone -- ASK THE USER how to proceed: (a) RECOMMENDED: split the file into focused modules BEFORE adding more lines (shrinking edits and split rewrites pass); (b) the dev may raise the cap or disable (.dev-rules.json: line_caps / line_cap_default / line_cap_guard:false, or touch .dev-rules/.off)." \
+jq -nc --arg r "File over its line cap (dev-rules line-cap guard): $rel would have $after lines (now $lines), cap for $ext is $cap. Do NOT decide alone -- ASK THE USER how to proceed: (a) RECOMMENDED: split the file into focused modules BEFORE adding more lines (shrinking edits and split rewrites pass); (b) the dev may raise the cap or disable (.dev-rules.json: line_caps / line_cap_default / line_cap_guard:false, or touch .dev-rules/.off)." \
   '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$r}}'
 exit 0

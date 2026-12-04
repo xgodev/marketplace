@@ -20,7 +20,11 @@ time-pressure, authority, or sunk-cost exception.
    structure, or version updates its docs (README, CHANGELOG, skill,
    inline contract) in the SAME commit. "Docs in a follow-up PR" is a
    defect even if a reviewer approves it -- a doc that lies about shipped
-   behavior breaks the next reader.
+   behavior breaks the next reader. A user-facing change is not done until
+   every user-facing surface says it -- the README in every language the
+   project keeps, the site, the in-app help -- and none of them claims
+   what the shipped code does not do. A new screen or string updates every
+   translation catalog in the same change.
 3. **Verify before claiming done.** Run the verifying command and read its
    output before saying fixed/passing/complete. Confidence from reading
    the code is a hypothesis, not evidence. "I'm sure it passes" is not

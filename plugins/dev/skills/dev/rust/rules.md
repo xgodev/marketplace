@@ -84,6 +84,8 @@ let n = XRUNS.load(Ordering::Relaxed);
 - A function `clippy::too_many_lines` or `clippy::cognitive_complexity`
   flags is split into named functions, each with its own test -- never
   moved whole into a new module.
+- `mod.rs` and `lib.rs` hold `mod` declarations and re-exports only, and
+  stay under 100 lines.
 - A module split keeps its paths through the parent: `foo.rs` becomes
   `foo/mod.rs` with `mod bar; pub use bar::Item;`, so `foo::Item` still
   resolves. An item moved to another crate is a different case: every
@@ -111,6 +113,9 @@ let n = XRUNS.load(Ordering::Relaxed);
   waited on a whole-workspace fmt for a two-file fix.
 
 ## clippy suppression (the threshold belongs to the repo config)
+
+- Zero warnings (LAW 55): `cargo clippy --all-targets` ends with none; CI
+  runs it with `-- -D warnings`, which turns every warning into an error.
 
 - Suppression is per-item (`#[allow(...)]` on the fn/impl) and carries a
   `// reason:`. A module/crate-wide `#![allow(...)]` erases today's

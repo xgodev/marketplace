@@ -33,6 +33,8 @@ First-person thoughts that mean you are mid-violation. Each maps to the rule it 
   (you did not see YOUR RED fail).
 - "Docs/CHANGELOG can be a follow-up PR" / "I'll note it in the PR" ->
   LAW 2 (docs synced, same commit).
+- "The English README is enough" / "translations in the next release" ->
+  LAW 2 (every user-facing surface and catalog, same change).
 - "It probably passes" / "I'm confident, no need to run" -> LAW 3
   (verify before claiming done).
 - "Let me go straight to the [buggy function/block] and see what it does" ->

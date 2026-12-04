@@ -22,6 +22,8 @@ one of these, you are about to violate a rule. Stop.
 | "The package I changed builds, so the split is done" | A moved shared symbol still resolves locally while a consumer in another package breaks (Safe Refactoring). Build and test the whole project. |
 | "I moved it; callers can update their imports later" | A changed public path is a breaking change now (Safe Refactoring). Fix every caller in the repository in this commit; a re-export stays only as the module's public face or for consumers outside the repository. |
 | "Tests pass and it builds, so the split is fine" | A move by line range can drop the test-only gate and ship test code in the production build with no error (Safe Refactoring). Check that every test module is still gated. |
+| "It's related, I'll add it at the end of this file and widen the header to 'X and Y'" | A header that needs "and" is two files (One Responsibility Per File). The new responsibility gets its own file with its own one-sentence header. |
+| "This file is already over the cap, a few more lines won't matter -- I'll raise its baseline" | The baseline only goes down (LAW 54). Growth of a debt file fails; split it first, then add. |
 
 ## Red Flags -- STOP
 
@@ -51,3 +53,6 @@ First-person thoughts that mean you are mid-violation. Each maps to the rule it 
 - "I'll cut the end of the file by line range" -> Safe Refactoring (check
   that the test-only gate came along and test code stays out of the
   production build).
+- "I'll add this file to the baseline list" / "bump its baseline, it grew
+  for a good reason" -> LAW 54 (nothing joins the list; baselines only
+  go down).

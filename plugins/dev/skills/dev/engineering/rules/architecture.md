@@ -51,6 +51,9 @@ Each language leaf says how these are written in that language.
     thread. Code that "would break if run concurrently" is not simpler; it
     is hiding defects (shared state, non-idempotent writes) that running
     concurrent from day one would have surfaced while the system was small.
+    Different kinds of background work (downloads, analysis, indexing,
+    export) each get their own queue and workers, so one kind never waits
+    behind another: a slow download never holds back an analysis.
 19. **Platform before code.** The smallest codebase wins. A cross-cutting
     concern the platform already provides -- authn/authz, mTLS, TLS
     termination, retries, per-route timeouts, rate limiting, routing -- is configured
@@ -71,7 +74,12 @@ Each language leaf says how these are written in that language.
     datastores, queues and clients are reached through a vendor-neutral
     abstraction; the concrete vendor is chosen by config at the edge.
     Swapping the APM or the database is config plus a new adapter, never an
-    edit to a handler or a service.
+    edit to a handler or a service. The same holds for hardware: production
+    code never maps a device, vendor or model name to behavior -- names,
+    labels and counts come from the host at runtime, and a specific device
+    appears only as test data. A device-dependent value (sample rate,
+    buffer size, screen density, channel count) is never hardcoded: every
+    calculation uses the value the device actually negotiated.
 22. **Every dependency is an interface; a contract lives alone.** Data access
     is a `Repository` interface owned by the domain, implemented by a
     `Datastore` in persistence. A service is an interface too. The contract
@@ -104,7 +112,11 @@ Each language leaf says how these are written in that language.
     declared next to the code that owns it, overridable per environment with
     no code change. Defaults run locally out of the box (LAW 8); production
     only overrides. No operational literal in code and no ad-hoc environment
-    read: an unregistered knob is invisible to operators.
+    read: an unregistered knob is invisible to operators. An app the user
+    runs keeps each setting in one of two places, decided by one question
+    -- must this value travel with the user's project file? Yes -> the
+    project file; no (a device, a path, a window size on this machine) ->
+    the per-machine config.
 26. **Stateless processes.** An instance keeps nothing in memory or on local
     disk that must outlive a request. Sessions, shared caches and files live
     in a backing service, so any instance can die or be replicated at any
@@ -158,7 +170,13 @@ Each language leaf says how these are written in that language.
     exposed once, through the service interface; each protocol is a thin
     adapter in the interaction layer (LAW 20) with its own contract
     (LAW 28), switched on by config (LAW 25). Adding a protocol adds an
-    adapter and its wiring and touches no service.
+    adapter and its wiring and touches no service. Every state change is a
+    command: one command (and one read) shared by every door -- GUI, MCP,
+    gRPC, CLI, a hardware controller -- so no door can do what another
+    cannot. A GUI is a door like the others: a callback turns the user's
+    action into an event, dispatches the command and draws the result; no
+    business rule lives in it. The core has no UI framework dependency, and
+    no test of it needs a window.
 34. **Messaging is a contract; the broker fits the delivery need.**
     Publishing is an interface owned by the domain (LAW 22), with one
     implementation per broker, the broker picked by config (LAW 25) and a

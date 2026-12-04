@@ -18,10 +18,23 @@ printf '%s' '{"line_caps": {".go": 100}}' > "$SBX/.dev-rules.json"
 out="$(run Write "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$SBX/src/new.go\",\"content\":\"x\"}}")"
 if denied "$out"; then echo "FAIL: new file must be allowed"; fail=1; else echo "ok  : new file allowed"; fi
 
+# 1b. New file born over the cap: DENIED (the debt ratchet: nothing new
+# goes over the cap).
+big="$(seq 1 150 | sed 's/^/line /')"
+out="$(run Write "$(jq -nc --arg f "$SBX/src/born_big.go" --arg c "$big
+" '{tool_name:"Write",tool_input:{file_path:$f,content:$c}}')")"
+if denied "$out"; then echo "ok  : new file over the cap denied"; else echo "FAIL: new file over the cap should be denied"; fail=1; fi
+
 # 2. File under cap: growing edit allowed.
 mkfile "$SBX/src/small.go" 50
 out="$(run Edit "{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"$SBX/src/small.go\",\"old_string\":\"line 1\",\"new_string\":\"line 1\\nplus\"}}")"
 if denied "$out"; then echo "FAIL: under-cap growth must be allowed"; fail=1; else echo "ok  : under-cap growth allowed"; fi
+
+# 2b. File under cap: an edit that takes it OVER the cap is DENIED.
+add="$(seq 1 60 | sed 's/^/more /')"
+out="$(run Edit "$(jq -nc --arg f "$SBX/src/small.go" --arg n "line 1
+$add" '{tool_name:"Edit",tool_input:{file_path:$f,old_string:"line 1",new_string:$n}}')")"
+if denied "$out"; then echo "ok  : edit crossing the cap denied"; else echo "FAIL: edit crossing the cap should be denied"; fail=1; fi
 
 # 3. File OVER cap: growing edit DENIED, and the deny message must tell the
 # agent to ASK THE USER (split now vs raising the cap vs disabling).

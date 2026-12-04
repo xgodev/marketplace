@@ -336,7 +336,10 @@ change.
 - `docs/` is the project-layout slot (LAW 29); Mermaid diagrams go in `.md`
   files there. Nothing else is Go-specific.
 
-## Suppression and escapes (LAW 16)
+## Warnings and suppression (LAWs 16, 55)
+
+- `go vet ./...` and `golangci-lint run` end with no finding; a finding is
+  fixed, or silenced at its line as below.
 
 - `//nolint` is per-line, names the linter (`//nolint:errcheck`), and
   carries a reason on the same line. A file-wide or bare `//nolint`
@@ -345,6 +348,11 @@ change.
   makes them sound, same as any safety escape.
 
 ## Splitting a file (One Responsibility Per File, Safe Refactoring)
+
+- The responsibility header sits above the `package` clause with a blank
+  line between them -- `// Responsibility: ...`, blank line, `package x`
+  -- so it does not become the package doc (LAW 38 keeps that in one
+  `doc.go`).
 
 - A function `funlen` or `gocognit` (golangci-lint) flags is split into
   named functions, each with its own test -- never moved whole into a new
