@@ -11,9 +11,9 @@ Antigravity:
   dependency.
 - `ux-ui` -- the design skill (catalog + references).
 - `skill-rules` -- the skill-authoring portability skill.
-- `jovee` -- for people who play through the JoVee guitar apps: the six
+- `jovee` -- for people who play through the JoVee guitar apps: the seven
   apps' MCP servers (`.mcp.json` / `mcp_config.json`) plus the `jovee`
-  skill for using them safely.
+  skill for using them safely, with four workflow leaves.
 
 Design, layout and migration: `docs/marketplace/README.md`. The **quality
 gate** is not here: it lives in `xgodev/quality-gate` (per-language Docker
@@ -279,15 +279,20 @@ repos. Read them before changing anything.
 - **For JoVee users, not for developing JoVee.** No workflow the apps
   already run (tone building, TONE3000, plugin authoring, MIDI profiles):
   the apps expose every command over MCP. Design: `docs/jovee-plugin/`.
+- **A workflow leaf exists only while no app runs it.** The four leaves
+  (`diagnose.md`, `ab-compare.md`, `level-match.md`, `show-prep.md`) passed
+  that test in 2.15.0; A/B, level matching and a setlist are on the app
+  roadmap. When an app ships one, its leaf is removed in the same kind of
+  release that removed MIDI profiles.
 - `.mcp.json` (Claude Code, `{"type": "http", "url": ...}`) and
-  `mcp_config.json` (Antigravity, `{"serverUrl": ...}`) list the same six
+  `mcp_config.json` (Antigravity, `{"serverUrl": ...}`) list the same seven
   servers, `jovee-<app>` at `http://127.0.0.1:<port>`; the ports follow the
-  apps' MCP doc (Rig 4123 ... Lut 4173). A port change in the apps changes
+  apps' MCP doc (Rig 4123 ... Router 4183). A port change in the apps changes
   both files, the skill table and `docs/jovee.md` together.
 - The skill never hardcodes what the app reports at runtime (command
   lists, paths, catalogs): it points at `tools/list` and the `jovee://`
   resources. Every product fact in it is checked against the apps' own MCP
-  doc; the private app repository is never linked.
+  doc or source; the private app repository is never linked.
 
 ### skill-rules (`plugins/skill-rules/skills/skill-rules/`)
 

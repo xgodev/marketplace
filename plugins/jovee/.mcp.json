@@ -23,6 +23,10 @@
     "jovee-lut": {
       "type": "http",
       "url": "http://127.0.0.1:4173"
+    },
+    "jovee-router": {
+      "type": "http",
+      "url": "http://127.0.0.1:4183"
     }
   }
 }

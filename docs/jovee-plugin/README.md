@@ -1,19 +1,21 @@
 # `jovee` plugin -- design
 
-Status: approved 2026-11-30, shipped in 2.3.0.
+Status: approved 2026-11-30, shipped in 2.3.0. Workflows and the Router
+server added 2026-12-04, shipped in 2.15.0 (see "Workflows" below).
 
 ## Intent
 
-People who use JoVee (the guitar apps: Rig, Studio, Jam, Live, Tone, Lut)
-drive the running app from Claude Code. Every JoVee app already exposes
-every one of its commands, plus read-only resources, over its own MCP
-server. The plugin therefore adds no workflow of its own: it connects
-Claude to those servers and teaches how to use them without damaging the
-player's live rig.
+People who use JoVee (the guitar apps: Rig, Studio, Jam, Live, Tone, Lut,
+Router) drive the running app from Claude Code. Every JoVee app already
+exposes every one of its commands, plus read-only resources, over its own
+MCP server. The plugin therefore repeats no workflow an app already runs:
+it connects Claude to those servers and teaches how to use them without
+damaging the player's live rig, plus the few workflows no app runs (see
+"Workflows").
 
 ## Goals
 
-- Installing `jovee@xgodev` registers the six apps' MCP servers; nothing
+- Installing `jovee@xgodev` registers the seven apps' MCP servers; nothing
   else to configure in Claude Code.
 - One skill, `jovee`, that teaches:
   - turning the MCP server on in the app (Settings -> Integrations -> MCP
@@ -49,7 +51,8 @@ player's live rig.
   (Claude Code plugins reference: `.mcp.json` at the plugin root loads
   first; a `url` entry needs `type`). The apps bind `0.0.0.0`, so loopback
   reaches them.
-- Ports: Rig 4123, Studio 4133, Jam 4143, Live 4153, Tone 4163, Lut 4173.
+- Ports: Rig 4123, Studio 4133, Jam 4143, Live 4153, Tone 4163, Lut 4173,
+  Router 4183.
 - A closed app: Claude Code retries the first connection three times,
   then marks that server `Failed to connect` in `/mcp`; reconnect from
   `/mcp` once the app is open. The skill says so.
@@ -61,7 +64,7 @@ player's live rig.
 - Antigravity: a plugin adds MCP servers in `<plugin-root>/mcp_config.json`
   (`{"mcpServers": {"<name>": {"serverUrl": "<url>"}}}`; remote servers
   must be Streamable HTTP -- antigravity.google/docs/mcp). So
-  `plugins/jovee/mcp_config.json` carries the same six servers.
+  `plugins/jovee/mcp_config.json` carries the same seven servers.
 - The MCP endpoint is the server root (the app mounts the service as the
   router's fallback); an `initialize` POST to `http://127.0.0.1:4123/`
   answers with server info.
@@ -76,6 +79,35 @@ player's live rig.
    Dropped: the apps do all of it over MCP. The owner first kept only
    MIDI profiles, then dropped them once MIDI Learn and MIDI presets were
    confirmed in the app.
+
+## Workflows (2.15.0)
+
+The criterion stays the same: a skill only for what no app does. Four
+requests pass it today, each a leaf of the `jovee` skill (`diagnose.md`,
+`ab-compare.md`, `level-match.md`, `show-prep.md`), loaded only when the
+request is one of them, so the always-on cost is the description alone:
+
+- **Diagnosis of no sound, wrong level, noise, crackle and latency.** The
+  apps measure (`jovee://routes`, `meters`, `latency`, `quality`) but no
+  app walks the stages; Tone Doctor covers fizz, mud, boom and clipping
+  only, and the `diagnose_chain` prompt reads configuration, not
+  measurements.
+- **A/B of two presets** and **level matching**: not in the apps (both are
+  on the app roadmap).
+- **Show prep**: no setlist or pre-show check in the apps (a setlist is on
+  the app roadmap).
+
+When an app ships one of these, its leaf goes, as MIDI profiles went.
+
+Facts the leaves rely on, checked in the apps' MCP doc and source: the
+offline render does not apply the preset `volume`; `set_chain_volume`
+writes the active preset's active scene volume (percent, 100 = unity); the
+only live level is peak (`jovee://di`, `jovee://meters`); `apply_rig_nav`
+selects with n >= 0 and adds (-1) or removes (-2) with a negative n.
+
+The Router (port 4183) joined the servers in the same release. It answers
+no read yet, so the skill makes every Router write wait for the user's
+go-ahead.
 
 ## Left to the builder
 

@@ -1,6 +1,6 @@
 ---
 name: jovee
-description: Use when the user asks for anything in a running JoVee app (Rig, Studio, Jam, Live, Tone, Lut) -- a tone, block, preset, scene, tuner, song, stems, room or guitar setup -- or when a jovee-* MCP server shows "Failed to connect", refuses a command, or a JoVee write returns an error.
+description: Use when the user asks for anything in a running JoVee app (Rig, Studio, Jam, Live, Tone, Lut, Router) -- a tone, block, preset, scene, tuner, song, stems, room, routing or guitar setup; when the rig has no sound, the wrong level, noise, hum, crackle or latency; when two presets need comparing or their volumes matching; before a show or rehearsal; or when a jovee-* MCP server shows "Failed to connect", refuses a command, or a JoVee write returns an error.
 ---
 
 # JoVee over MCP
@@ -20,11 +20,27 @@ sound right now.
 | `jovee-live` (4153) | Live | the online room |
 | `jovee-tone` (4163) | Tone | tone matching, preset render and save, pedal firmware and programs |
 | `jovee-lut` (4173) | Lut | guitar setup stages, measurements, certificate |
+| `jovee-router` (4183) | Router | its devices, wires, output masters, scenes, power, an interface's preamps and outputs |
 
 The server's `tools/list` is the truth for what it accepts. A command sent
 to another app's server is refused with the reason; never try it there.
 When the request belongs to an app whose server is not connected, say which
 app to open and stop (see below).
+
+The Router answers no read yet: a Router write has no snapshot and no
+re-read. Say so in the step-2 line and wait for the go-ahead, even when told
+not to ask.
+
+## Workflows
+
+Open the leaf only when the request is one of these:
+
+| The user wants | Read |
+|---|---|
+| no sound, wrong level, noise, hum, crackle or latency found | `diagnose.md` |
+| two presets compared | `ab-compare.md` |
+| presets or scenes at the same volume | `level-match.md` |
+| the rig checked before a show or rehearsal | `show-prep.md` |
 
 ## A server does not connect
 
@@ -61,6 +77,11 @@ A write is any tool that changes the app (`set_*`, `toggle_*`, `add_*`,
 5. **Restore** what was temporary (a tuner or spectrum you turned on, a
    test value) once it served its purpose, then re-read. Say "restored" only
    when the re-read matches the snapshot.
+
+Switching preset or scene is a write: `apply_rig_nav` with
+`{"Preset": n}` or `{"Scene": n}`, n 0 or more. A negative n is not a
+switch: `-1` ADDS and `-2` REMOVES the preset or scene. Never send one to
+switch.
 
 Which chain: `active_chain` from `jovee://selection`. If none is selected
 and there is more than one chain in `jovee://ids`, ask, even when told not
@@ -103,4 +124,7 @@ target:
 - About to retry after an error without re-reading the target.
 - About to say "done" or "restored" from the value you sent, not one you read.
 - About to pick a chain the user did not select.
+- About to send `apply_rig_nav` with a negative number to "go back".
+- About to name a cause, or call two presets level-matched, without the
+  reading that shows it.
 - About to open logs or config because a JoVee server failed to connect.

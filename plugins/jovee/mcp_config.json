@@ -17,6 +17,9 @@
     },
     "jovee-lut": {
       "serverUrl": "http://127.0.0.1:4173"
+    },
+    "jovee-router": {
+      "serverUrl": "http://127.0.0.1:4183"
     }
   }
 }

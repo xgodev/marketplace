@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.15.0]
+
+### Added
+
+- `jovee` workflows, one leaf each, loaded only when the request is one
+  of them: `diagnose.md` (no sound or wrong level walked stage by stage --
+  rig running, mute, signal in, through the chain, out of JoVee, heard --
+  from `jovee://routes`, `meters`, `selection` and the mixers; crackle from
+  the growth of the route counters; latency by its largest stage; noise and
+  hum), `ab-compare.md` (two presets rendered offline over the same take
+  with `render_chain`, or switched live on one DI loop, level difference
+  reported first), `level-match.md` (presets and scenes matched by DI-loop
+  peak plus the ear, written with `set_chain_volume`, saved) and
+  `show-prep.md` (a read-only checklist: songs ready, presets there,
+  levels, route counters, latency, footswitch, leftovers, saved).
+- `jovee` registers the Router's MCP server (`jovee-router`, port 4183).
+  The Router answers no read yet, so the skill makes every Router write
+  wait for the user's go-ahead.
+- `jovee` skill: switching preset or scene is `apply_rig_nav` with n 0 or
+  more; a negative n adds (-1) or removes (-2) and is never sent to switch.
+
 ## [2.14.0]
 
 ### Added

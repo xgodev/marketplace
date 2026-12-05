@@ -8,7 +8,7 @@ Google Antigravity. Install only the ones you use.
 | `dev` | Engineering discipline for any code, the Quality Gate, Go/boost, Rust (with Slint UI), Python and Java discipline, git flows, RED-first hooks | [dev-rules](docs/dev-rules.md), [quality-gate](docs/quality-gate.md), [golang-boost](docs/golang-boost.md), [hooks](docs/hooks.md) |
 | `ux-ui` | UI/UX design: a searchable catalog plus UX methodology references | [ux-catalog](docs/ux-catalog.md) |
 | `skill-rules` | Skill-authoring discipline: every skill portable across developers and machines | [skill-rules](docs/skill-rules.md) |
-| `jovee` | Drive the JoVee guitar apps: their six MCP servers plus a skill for using them safely on a live rig | [jovee](docs/jovee.md) |
+| `jovee` | Drive the JoVee guitar apps: their seven MCP servers plus a skill for using them safely on a live rig, with measured workflows for faults, A/B, volume matching and show prep | [jovee](docs/jovee.md) |
 
 ## Plugins
 
@@ -72,12 +72,17 @@ Google Antigravity. Install only the ones you use.
   portable across all developers and machines (no user paths, no absolute
   paths to other repos, no pinned versions).
 - **`jovee`** -- for people who play through JoVee (Rig, Studio, Jam, Live,
-  Tone, Lut). Installing it registers the six apps' MCP servers
-  (`http://127.0.0.1:4123` ... `4173`, one per app); each app answers while
+  Tone, Lut, Router). Installing it registers the seven apps' MCP servers
+  (`http://127.0.0.1:4123` ... `4183`, one per app); each app answers while
   it is open with Settings -> System / Integrations -> MCP server on. The
   `jovee` skill says which app owns which request, what to do when a server
   fails to connect, and how to write to a live rig: read the value first,
   say what changes, re-read after the write, restore what was temporary.
+  Four workflows the apps do not run themselves, each loaded only when
+  asked: diagnose no sound / wrong level / noise / crackle / latency stage
+  by stage from the app's own meters and counters; A/B two presets at
+  matched level; match the volume of presets and scenes; check the rig
+  before a show.
 
 Skills are namespaced by their plugin: `dev:dev`, `ux-ui:ux-ui`,
 `skill-rules:skill-rules`, `jovee:jovee`. They trigger on natural phrases (e.g. "run
@@ -187,7 +192,7 @@ Installing only the plugins you use drops the others' lines.
 | `dev` skill description (door: engineering, gate, boost, rust, python, java, git, design routing) | ~118 tokens | every session with `dev` |
 | `ux-ui` skill description | ~85 tokens | every session with `ux-ui` |
 | `skill-rules` skill description | ~40 tokens | every session with `skill-rules` |
-| `jovee` skill description | ~70 tokens | every session with `jovee` |
+| `jovee` skill description | ~110 tokens | every session with `jovee` |
 | `dev` router SKILL.md + the leaf it routes to | 0 | only when the skill fires |
 | Hooks (PR gate, RED-first, skill gate, main-folder, line-cap, git-flow, build-lock, issue reminder, mode prompt) | 0 | never (run as processes) |
 | MCP servers (`jovee` only: one per JoVee app) | tool names of each app that is open (tool search, the Claude Code default) | a tool's definition when it is used |
@@ -225,7 +230,9 @@ plugins/
   ux-ui/                          manifests + skills/ux-ui/ (catalog + references)
   skill-rules/                    manifests + skills/skill-rules/
   jovee/                          manifests, .mcp.json (Claude Code) + mcp_config.json
-                                  (Antigravity): the six app servers; skills/jovee/
+                                  (Antigravity): the seven app servers; skills/jovee/
+                                  (SKILL.md + diagnose, ab-compare, level-match,
+                                  show-prep leaves)
 scripts/                          check_manifests.sh (manifest + version rules),
                                   install-antigravity.sh (per-plugin installer),
                                   verify_references.py, verify_config_roots.py
@@ -244,4 +251,4 @@ images. See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 MIT -- see [LICENSE](LICENSE).
 
-- Version: 2.14.0
+- Version: 2.15.0

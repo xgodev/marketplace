@@ -18,7 +18,7 @@ Every plugin of the `xgodev` marketplace is also a Google Antigravity plugin
   either re-arm the guards.
 - **MCP servers** -- only `jovee` ships them, in
   `plugins/jovee/mcp_config.json` (the plugin-root file Antigravity reads;
-  `{"serverUrl": ...}`, Streamable HTTP), the same six servers as its
+  `{"serverUrl": ...}`, Streamable HTTP), the same seven servers as its
   Claude Code `.mcp.json`.
 - **Dependencies** are a Claude Code feature: Antigravity manifests declare
   none, so `superpowers` is not pulled in there.
