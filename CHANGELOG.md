@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.15.1]
+
+### Fixed
+
+- `tools/token-hygiene/hygiene --help` and `docs/token-hygiene.md` no
+  longer claim `--fix` never deletes: `plugin-cache` replaces a stale
+  cached copy (removes it, then copies the source again). The help now
+  says it never deletes user data and replaces stale plugin-cache copies
+  from source (#70).
+
 ## [2.15.0]
 
 ### Added

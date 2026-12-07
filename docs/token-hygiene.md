@@ -32,8 +32,9 @@ finding needs judgement.
 | `plugin-cache` | An installed plugin whose cache drifted from the source version it claims to be. The cache is what loads; a source fix published without a version bump never reaches it. |
 | `usage` | The bill itself, per day, from the session transcripts: subagents taking too large a share, a context per request so big that sessions run too long before compacting, and a daily total over budget. The other checks watch the causes; this one shows whether they matter. Streaming writes one message over several lines, so each message is counted once. |
 
-Only `plugin-cache` acts on `--fix`, and only by copying the source files over
-the stale cache. Nothing is ever deleted by this tool.
+Only `plugin-cache` acts on `--fix`: it replaces each stale cached copy with
+the source files (the cached copy is removed, then copied again from source).
+No user data is ever deleted by this tool.
 
 Git state (unpushed commits, leftover clones) is not a token problem and is
 out of scope.

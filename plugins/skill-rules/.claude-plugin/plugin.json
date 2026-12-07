@@ -1,6 +1,6 @@
 {
   "name": "skill-rules",
-  "version": "2.15.0",
+  "version": "2.15.1",
   "description": "Skill-authoring discipline: every Claude skill must be portable across all developers and machines (no user paths, no absolute paths to other repos, no pinned versions).",
   "author": {
     "name": "xgodev"

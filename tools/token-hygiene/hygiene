@@ -18,7 +18,8 @@ Read-only unless --fix is given.
 Options:
   --roots A:B    Colon-separated dirs holding git checkouts to audit.
                  Default: $CLAUDE_HYGIENE_ROOTS, else $HOME/Projetos.
-  --fix          Apply the safe repairs a check offers (never deletes).
+  --fix          Apply the safe repairs a check offers (never deletes user
+                 data; replaces stale plugin-cache copies from source).
   --list         List the available checks and exit.
   -h, --help     This text.
 
