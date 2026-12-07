@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.15.2]
+
+### Added
+
+- `scripts/check_laws.py` (CI): the `dev` LAW registry stays consistent --
+  every LAW defined once, numbered 1..max with no gap, indexed once in
+  `engineering/rules.md` under its group, each group with its excuses
+  file, and no citation of a LAW that does not exist.
+- `scripts/check_door.py` (CI): every `dev` door row routes to an existing
+  leaf; a leaf nothing reaches is reported as a warning.
+- CI: `shellcheck --severity=error` over every shell script, and
+  `scripts/test/ux_ui_search_test.sh`, a smoke test of the `ux-ui`
+  catalog search.
+- README: a Windows section (Git for Windows and `jq` are required for
+  the `dev` hooks to enforce anything).
+
 ## [2.15.1]
 
 ### Fixed

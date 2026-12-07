@@ -264,6 +264,10 @@ repos. Read them before changing anything.
   LAW takes the next global number (the language leaves cite by number --
   never renumber), lands in one group, its excuses in that group's
   excuses file, and gets its index line in the same commit.
+  `scripts/check_laws.py` (CI) fails on a gap, a duplicate, a missing or
+  misplaced index line, a group without its excuses file, or a citation
+  of a LAW that does not exist; `scripts/check_door.py` (CI) fails when a
+  door row routes to a missing leaf. Run both before commit.
 - **Macro rules land in two places, owner-approved.** A cross-language rule
   the owner states (e.g. single responsibility) becomes a LAW in
   `engineering/rules/` saying WHAT (agnostic wording only -- no Go

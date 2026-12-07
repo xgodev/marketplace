@@ -33,3 +33,19 @@ jobs:
         run: bash tools/token-hygiene/test/hygiene_test.sh
       - name: Skill reference integrity
         run: python3 scripts/verify_references.py
+      - name: dev skill integrity (LAW registry, door table)
+        run: |
+          python3 scripts/check_laws.py
+          python3 scripts/check_door.py
+
+  # Errors only: warnings and style are not gated.
+  shellcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck --severity=error (every shell script)
+        run: |
+          shellcheck --version
+          git ls-files -z '*.sh' | xargs -0 shellcheck --severity=error
+          shellcheck --severity=error tools/token-hygiene/hygiene tools/token-hygiene/install-daily

@@ -104,6 +104,16 @@ Install any subset. The `superpowers` dependency auto-installs with `dev`,
 no extra step: it resolves from `claude-plugins-official` (preconfigured in
 Claude Code; an existing install satisfies it).
 
+### Windows
+
+The `dev` hooks are bash scripts that need `bash` and `jq`. Claude Code
+runs hooks in Git Bash when Git for Windows is installed; without it they
+run in PowerShell, where they fail, and a failing `PreToolUse` hook can
+block the tool call. Install Git for Windows, then `jq`
+(`winget install jqlang.jq`): Git Bash does not ship it, and without `jq`
+the hooks allow every call and enforce nothing. The Quality Gate also needs
+Docker; without it the gate is skipped.
+
 ### Upgrading from `claude-plugin@xgodev`
 
 The single `claude-plugin` was split into `dev`, `ux-ui` and `skill-rules`.
@@ -236,7 +246,9 @@ plugins/
 scripts/                          check_manifests.sh (manifest + version rules),
                                   install-antigravity.sh (per-plugin installer),
                                   verify_references.py, verify_config_roots.py
-                                  (boost skill checkers), test/
+                                  (boost skill checkers), check_laws.py,
+                                  check_door.py (dev LAW registry + door
+                                  table), test/
 tools/token-hygiene/              hygiene (driver) + checks/ + install-daily
 docs/                             marketplace design + per-area docs
 ```
@@ -251,4 +263,4 @@ images. See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 MIT -- see [LICENSE](LICENSE).
 
-- Version: 2.15.1
+- Version: 2.15.2
