@@ -263,4 +263,4 @@ images. See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 MIT -- see [LICENSE](LICENSE).
 
-- Version: 2.15.2
+- Version: 2.15.3

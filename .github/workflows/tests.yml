@@ -49,3 +49,24 @@ jobs:
           shellcheck --version
           git ls-files -z '*.sh' | xargs -0 shellcheck --severity=error
           shellcheck --severity=error tools/token-hygiene/hygiene tools/token-hygiene/install-daily
+
+  # The hooks again on jq 1.6 (Ubuntu 22.04, Debian 12): it exits 0 on empty
+  # input under -e, where 1.7 exits 4 (issue #69).
+  hooks-jq16:
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    timeout-minutes: 10
+    steps:
+      - name: Install git, jq 1.6, python3
+        run: |
+          apt-get update -qq
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git jq python3 ca-certificates
+      - uses: actions/checkout@v4
+      - name: Hook unit tests on jq 1.6 (dev plugin)
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          jq --version
+          for t in plugins/dev/hooks/test/*.sh; do
+            echo "== $t"
+            bash "$t"
+          done

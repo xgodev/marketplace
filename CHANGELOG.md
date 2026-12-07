@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.15.3]
+
+### Fixed
+
+- `dev` Antigravity adapter: empty hook output is an allow again. On jq
+  1.6 (Ubuntu 22.04, Debian 12) `jq -e` exits 0 on empty input, so every
+  allowed tool call was denied (issue #69).
+- CI: a `hooks-jq16` job runs every `dev` hook suite in an `ubuntu:22.04`
+  container (jq 1.6).
+
 ## [2.15.2]
 
 ### Added

@@ -129,7 +129,8 @@ case "$EVENT" in
           raw_cmd="$(jq -r ".hooks.PreToolUse[$idx].hooks[$cidx].command // empty" "$CANONICAL_HOOKS")"
           if [ -n "$raw_cmd" ]; then
             hook_out="$(printf '%s' "$claude_input" | eval "$raw_cmd" 2>/dev/null || true)"
-            if printf '%s' "$hook_out" | jq -e '(.hookSpecificOutput.permissionDecision == "deny") or (.permissionDecision == "deny")' >/dev/null 2>&1; then
+            # Empty output is an allow; jq 1.6 exits 0 on empty input under -e.
+            if [ -n "$hook_out" ] && printf '%s' "$hook_out" | jq -e '(.hookSpecificOutput.permissionDecision == "deny") or (.permissionDecision == "deny")' >/dev/null 2>&1; then
               reason="$(printf '%s' "$hook_out" | jq -r '.hookSpecificOutput.permissionDecisionReason // .permissionDecisionReason // "Execution denied by dev-rules"' 2>/dev/null)"
               jq -nc --arg r "$reason" '{"decision": "deny", "reason": $r}'
               exit 0
