@@ -10,6 +10,7 @@ This file is the narrower cross-cutting index specifically for observability ven
 | Mongo (v1 and v2) | ✓ | ✓ | ✓ | `references/factory/mongo.md` |
 | gRPC client | ✓ | ✓ | ✓ | `references/factory/grpc.md` |
 | gRPC server | ✓ | -- | ✓ | `references/factory/grpc.md` |
+| Cloud Monitoring (`*monitoring.MetricClient`, the gRPC client plugins) | ✓ | ✓ (by hand only: `@Inject` offers `log`, `datadog`, `prometheus`) | ✓ | `references/factory/monitoring.md` |
 | Postgres (pgx) | ✓ | ✓ | -- | `references/factory/pgx.md` |
 | Oracle (godror) | ✓ | ✓ | -- | `references/factory/pgx.md`, `references/factory/godror.md` (shared `database/sql` plugin layer) |
 | AWS | ✓ | -- | -- | `references/factory/aws.md` |

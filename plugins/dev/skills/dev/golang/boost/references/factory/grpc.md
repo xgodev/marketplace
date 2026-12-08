@@ -21,7 +21,7 @@ Configure under `boost.factory.grpc.client.*` and `boost.factory.grpc.server.*` 
 
 ## GCP-tuned variant
 
-For talking to GCP gRPC APIs (Pub/Sub, BigQuery, Firestore), the cloud-google factories compose `factory/contrib/cloud.google.com/grpc/v1` internally. You normally don't import it directly -- you configure its keys at the per-service factory's `apiOptions` / `grpcOptions` namespace.
+For talking to GCP gRPC APIs (Pub/Sub, Firestore, Cloud Monitoring; BigQuery takes the keys but is REST), the cloud-google factories compose `factory/contrib/cloud.google.com/grpc/v1` internally. You normally don't import it directly -- you configure its keys at the per-service factory's `apiOptions` / `grpcOptions` namespace.
 
 ## Error -> gRPC code (and custom errors)
 

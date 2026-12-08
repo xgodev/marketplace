@@ -387,6 +387,7 @@ func New(c *resty.Client) quoter.Service { ... }
 | `*pubsub.Client` (`cloud.google.com/go/pubsub/v2`) | its factory's | `log`, `datadog`, `prometheus` |
 | `*bigtable.Client` | `boost.factory.bigtable` | `log`, `datadog`, `prometheus` |
 | `*bigquery.Client` (`cloud.google.com/go/bigquery`) | `boost.factory.gcp.bigquery` | `log`, `datadog`, `prometheus` -- gRPC plugins on a REST client: they see none of its calls (`references/factory/bigquery.md`) |
+| `*monitoring.MetricClient` (`cloud.google.com/go/monitoring/apiv3/v2`) | `boost.factory.gcp.monitoring` | `log`, `datadog`, `prometheus` (`references/factory/monitoring.md`) |
 | `*gocql.Session` (gocql or cassandra-gocql-driver v2) | its factory's | `health` |
 | `*sns.Client`, `*sqs.Client`, `*kinesis.Client` (aws-sdk-go-v2) | `boost.factory.aws` | `datadog` |
 | `*kafka.Producer` (confluent, cgo) | `boost.factory.confluent` | none |

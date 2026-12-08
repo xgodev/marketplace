@@ -3,6 +3,7 @@ Factory cloud/infra/misc integrations. Read the linked leaf for detail.
 | Component | Reference |
 |---|---|
 | AWS | `references/factory/aws.md` |
+| GCP Cloud Monitoring (READ metrics such as a Pub/Sub subscription backlog -- not an exporter) | `references/factory/monitoring.md` |
 | Vault | `references/factory/vault.md` |
 | Hystrix | `references/factory/hystrix.md` |
 | Ants (goroutine pool) | `references/factory/ants.md` |

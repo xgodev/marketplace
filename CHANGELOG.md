@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.15.4]
+
+### Added
+
+- `dev` boost skill, Cloud Monitoring (issue #72, boost 1.15.0):
+  - `references/factory/monitoring.md`: the `*monitoring.MetricClient`
+    factory (root `boost.factory.gcp.monitoring`, named clients under
+    `.clients.<name>`), `@Inject` with the `log`, `datadog`, `prometheus`
+    gRPC plugins, the fx module, reading a metric with `ListTimeSeries`
+    (`projectId` is only the quota project), and a fake gRPC server
+    through `apiOptions.useEmulator` / `emulatorHost`.
+  - Routed from `references/factory/infra.md`; new rows in the
+    `references/builder.md` clients table and the `references/plugins.md`
+    matrix; listed in `references/fx/modules.md`.
+
+### Fixed
+
+- `references/factory/gcp-grpc.md`: only `tls.enabled` +
+  `tls.insecureSkipVerify` and the plugins' dial options reach the dial;
+  keepalive, backoff, window sizes, `hostOverwrite` and the TLS files are
+  registered but not applied (xgodev/boost#331). The leaf claimed they
+  tuned the connection.
+- `references/factory/gcp-api.md`: lists `useEmulator`, `emulatorHost`,
+  `scopes` and `proxy`; `timeout` and `retry.*` are registered but not
+  applied (xgodev/boost#331).
+- Env names with the double underscore boost reads for camelCase keys
+  (`..._API__OPTIONS_PROJECT__ID`, not `..._APIOPTIONS_PROJECTID`, which
+  is silently ignored) in `references/factory/pubsub.md` and
+  `references/factory/firestore.md`.
+
 ## [2.15.3]
 
 ### Fixed
