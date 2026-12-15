@@ -17,9 +17,9 @@ contract first, the ecosystem's standard layout, the market framework,
 the language and the store chosen by the problem, many protocols over one
 service, messaging as a contract with the broker proposed, observable by
 default, everything behind a feature flag). `plugins/dev/skills/dev/engineering/rules.md` is the index (one line
-per rule, which group to open); the full rules live in seven groups under
+per rule, which group to open); the full rules live in eight groups under
 `plugins/dev/skills/dev/engineering/rules/` (flow, design, quality, testing, errors,
-architecture, debugging). The quality group (LAW 40) adopts the ISO/IEC 25010
+architecture, ddd, debugging). The ddd group (LAWs 59-71) turns Eric Evans' Domain-Driven Design Reference (CC BY 4.0) into rules and makes every delivery prove them with file:line (LAW 71). The quality group (LAW 40) adopts the ISO/IEC 25010
 product quality model as the checklist every change answers, with CWE
 entries as the concrete defects to rule out under each characteristic. Those say WHAT; each language leaf
 (`plugins/dev/skills/dev/golang/index.md`, ...) says HOW in that language.

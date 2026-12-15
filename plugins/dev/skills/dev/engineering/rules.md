@@ -144,6 +144,33 @@ LAW numbers are global; the language leaves cite them.
 - LAW 58 -- DDD layers: no business rule in the User Interface, no
   presentation logic in the Domain or Application layer.
 
+## DDD -- `rules/ddd.md` (a business rule, a domain type, a repository, or an integration with another system)
+
+Evans' Domain-Driven Design Reference (CC BY 4.0) as rules.
+
+- LAW 59 -- Ubiquitous Language: domain names are the experts' words;
+  one glossary per bounded context, changed with the code.
+- LAW 60 -- Bounded Context explicit: one module per context, no import
+  of another context's domain; relations drawn in the Context Map.
+- LAW 61 -- Entity (identity) or Value Object (immutable, by value),
+  decided on purpose; no bare primitive for a domain concept.
+- LAW 62 -- Aggregates: outside holds only the root; the root enforces
+  every invariant; one aggregate per transaction.
+- LAW 63 -- Repositories only for aggregate roots: interface in Domain in
+  the Ubiquitous Language, implementation in Infrastructure.
+- LAW 64 -- Factories return a valid aggregate or fail, atomically.
+- LAW 65 -- Domain Services stateless and few; no anemic model.
+- LAW 66 -- Domain Events: past tense, immutable, when + ids; they carry
+  consistency across aggregates and contexts.
+- LAW 67 -- Supple design: intention-revealing names, side-effect-free
+  queries, invariants as tests, closure of operations.
+- LAW 68 -- Another system's model stops at an Anticorruption Layer.
+- LAW 69 -- Distil the Core Domain: vision statement; generic subdomains
+  kept apart.
+- LAW 70 -- Modules are domain concepts, never technical kinds.
+- LAW 71 -- Every delivery proves its DDD: file:line per LAW touched,
+  N/A with reason, plus the passing `architecture` metric run.
+
 ## Debugging -- `rules/debugging.md` (a bug or fault whose cause is unknown)
 
 - LAW 44 -- Measure after the first wrong hypothesis; never state a

@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.18.0]
+
+### Added
+
+- `dev` rules: new `ddd` group (LAWs 59-71) from Eric Evans' Domain-Driven
+  Design Reference (2015, CC BY 4.0): Ubiquitous Language with a glossary
+  per bounded context, explicit Bounded Contexts and Context Map, Entity
+  vs Value Object (no bare primitive for a domain concept), Aggregates
+  guarding invariants, Repositories only for roots, Factories, stateless
+  Domain Services (no anemic model), Domain Events, supple design,
+  Anticorruption Layer, Core Domain distillation, modules by domain
+  concept. LAW 71: every delivery that touches the Domain layer proves
+  each LAW it touches with file:line and pastes the passing
+  `architecture` metric run of `xgodev/quality-gate`.
+
 ## [2.17.0]
 
 ### Added
