@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.17.0]
+
+### Added
+
+- LAW 58 -- DDD layered architecture: no business rule in the User
+  Interface, no presentation logic in the Domain or Application layer;
+  decision test: would another client of the same domain (another UI, a
+  public API, a batch job, a test with no UI) need it?
+
+### Changed
+
+- `dev` interface-rules hook (issue #75): its prompt states the rule in
+  DDD terms (User Interface, Application, Domain, Infrastructure) with
+  neutral examples (a price, an order's status, an open panel, visible
+  columns). 2.16.x spoke one system's architecture (commands, MCP, MIDI,
+  note and cents), which does not fit a system without them.
+  `hooks_json_test.sh` fails if those words come back.
+- LAW 33 is back to its 2.15.4 text; the presentation/domain split lives
+  in LAW 58. `rust/slint.md` rule 8, `docs/dev-rules.md` and the README
+  speak the same DDD terms.
+
+
 ## [2.16.1]
 
 ### Fixed

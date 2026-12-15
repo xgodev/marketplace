@@ -380,39 +380,39 @@ wrapper works with or without it.
 
 ### interface-rules hook (on by default, Claude Code only)
 
-A `PreToolUse` **prompt** hook (`"type": "prompt"`: the background model
-judges the edit and answers `{"ok": ...}`), so it is the one `dev` hook
-that spends tokens and adds a few seconds per call. It runs on
-`Edit`/`Write` of code files, filtered by one `if` pattern per extension
-(screens: `slint`, `tsx`, `jsx`, `vue`, `svelte`, `swift`, `dart`, `xaml`,
-`qml`; logic: `rs`, `go`, `ts`, `js`, `py`, `kt`, `java`, `cs`, `cpp`; no
-directory pattern, so no file is judged twice). The model first sorts the
-file: a screen file is checked for rules 1 and 3, a logic file
-(application, domain, service, state, Command, query, adapter) for rule
-2, and a test, a config or code unrelated to screens passes. It DENIES
-the call (the reason goes back to the agent as the tool error,
-`continueOnBlock`):
+Enforces LAW 58, Domain-Driven Design's layered architecture (Evans):
+the User Interface layer shows information and interprets the user's
+actions, the Application layer coordinates use cases, the Domain layer
+holds every business rule. A `PreToolUse` **prompt** hook
+(`"type": "prompt"`: the background model judges the edit and answers
+`{"ok": ...}`), so it is the one `dev` hook that spends tokens and adds a
+few seconds per call. It runs on `Edit`/`Write` of code files, one `if`
+pattern per extension (`slint`, `tsx`, `jsx`, `vue`, `svelte`, `swift`,
+`dart`, `xaml`, `qml`, `rs`, `go`, `ts`, `js`, `py`, `kt`, `java`, `cs`,
+`cpp`; no directory pattern, so no file is judged twice). The model
+first sorts the file: User Interface code is checked for rules 1 and 3,
+Domain or Application code for rule 2; tests, config and Infrastructure
+pass. It DENIES the call (the reason goes back to the agent as the tool
+error, `continueOnBlock`):
 
-1. **A business rule in a screen** -- what a value means: a measured
-   value turned into a domain value (frequency to note and cents, a
-   fader's dB curve), a decision (in tune, over a limit, valid),
-   a grid snap, validation, filtering/sorting/grouping domain data, a
-   derived domain figure, domain state the application does not hold. It
-   belongs in the application/domain command or query, so every door
-   (API, MCP, gRPC, CLI, MIDI) reads and changes the same value.
-2. **A screen rule taken out of the screen** -- layout, hover, focus,
-   animation, colour and visual state, an already computed value to
-   pixels and back, opening or closing a panel/dialog/tab/search field,
-   showing or hiding a column, formatting a computed fraction as a
-   percentage, the timing of a visual cue. A logic file that gains one
-   (an `OpenPanel` or `SelectTab` command, a `FormatPercent` query, a
-   `panel_open` or `visible_columns` state field) is denied too.
-3. **Work on the UI thread** other than drawing what a worker already
-   computed (I/O, decoding, parsing, analysis).
+1. **A business rule in the User Interface** -- a price, a discount or a
+   total, a status or an eligibility (an order can be cancelled, an
+   account is overdue), invariants and validation of business data,
+   filtering or sorting by a business criterion, state the business must
+   remember kept only in the view.
+2. **Presentation logic in the Domain or Application layer** -- layout,
+   hover, focus, animation, visual state, which panel, dialog or tab is
+   open, the selected item, visible columns, formatting a computed value
+   for display (currency, percentage, date), value to pixels and back,
+   the timing of a toast. An entity field, a use case, a domain service
+   or a public API that gains one (`openPanel`, `selectTab`,
+   `visibleColumns`, `formatPercent`) is denied.
+3. **Work on the UI thread** other than drawing what a background worker
+   already computed (I/O, decoding, parsing, heavy computation).
 
-Decision test in its prompt: would an API, MCP, gRPC, CLI or MIDI client
-ever need this value? No -> it stays in the screen. The rules are LAW 33
-and the Quality responsiveness rule; `rust/slint.md` rule 8 has the
+Decision test in its prompt: would another client of the same domain --
+another UI, a public API, a batch job, a test with no UI -- need it?
+Yes -> Domain; no -> User Interface. `rust/slint.md` rule 8 has the
 Slint shape. A prompt hook cannot read `.dev-rules.json` or the
 environment, so the kill switches do not reach it; turn it off with
 `disableAllHooks` or by disabling the `dev` plugin. The Antigravity

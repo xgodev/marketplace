@@ -70,6 +70,15 @@ repos. Read them before changing anything.
   generic example (`site/**`, not "<project>'s site"). Carve-out: the
   `jovee` plugin is JoVee's own plugin, so it names JoVee and its apps --
   and nothing else of the owner's.
+- **Generic content speaks the textbook, not one system.** A rule, a hook
+  prompt or an example states the concept in the standard vocabulary of
+  its pattern (DDD layers: User Interface, Application, Domain,
+  Infrastructure; GoF; PoEAA) and uses neutral examples (a price, an
+  order's status), never one system's architecture or domain (its
+  `Command` type, its protocols, its audio terms). Not every system has
+  commands or MCP. **Why:** 2.16.0 shipped the interface-rules hook in one
+  project's terms (Command, MCP, MIDI, note and cents) and the owner said
+  "nem todo sistema usa command" and "domain driven design".
 - **ASCII identifiers/commands; `--` not em-dash** in anything new.
 - **Never guess Claude Code plugin specifics.** Verify against
   https://code.claude.com/docs (plugins / plugin-marketplaces /
@@ -243,7 +252,7 @@ repos. Read them before changing anything.
 - The interface-rules hook is the one `"type": "prompt"` hook: its prompt
   and `if` patterns live in `hooks.json` only (no script), the Antigravity
   adapter skips it (it runs `command` hooks), and `hooks_json_test.sh`
-  pins its coverage. Keep its prompt, LAW 33, `rust/slint.md` rule 8 and
+  pins its coverage. Keep its prompt, LAW 58, `rust/slint.md` rule 8 and
   `docs/dev-rules.md` saying the same thing.
 - Hook changes require running `plugins/dev/hooks/test/*.sh` (all green) before commit.
 
