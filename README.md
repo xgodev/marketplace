@@ -55,10 +55,11 @@ Google Antigravity. Install only the ones you use.
     git-flow guard that denies a direct commit or an out-of-flow merge on
     the branches the declared flow protects, an opt-in build-lock guard
     (one build or test at a time per machine, through a shipped lock
-    wrapper), an interface-rules prompt hook that reviews every edit to a
-    screen (Slint, React, Vue, Svelte, SwiftUI, Flutter, XAML, QML, GUI
-    modules): no business rule in the screen, no screen rule taken out of
-    it, nothing on the UI thread but drawing, reminders, and the PR gate
+    wrapper), an interface-rules prompt hook that denies, in any code
+    edit (Slint, React, Vue, Svelte, SwiftUI, Flutter, XAML, QML screens
+    and the logic files behind them), a business rule in a screen, a
+    screen rule moved into a command/query/state, and work on the UI
+    thread other than drawing, reminders, and the PR gate
     (which requires everything committed).
   - **Dependency: [`superpowers`](https://github.com/obra/superpowers)** --
     core skills library by Jesse Vincent (TDD, debugging, collaboration
@@ -208,7 +209,7 @@ Installing only the plugins you use drops the others' lines.
 | `jovee` skill description | ~110 tokens | every session with `jovee` |
 | `dev` router SKILL.md + the leaf it routes to | 0 | only when the skill fires |
 | Hooks (PR gate, RED-first, skill gate, main-folder, line-cap, git-flow, build-lock, issue reminder, mode prompt) | 0 | never (run as processes) |
-| Interface-rules hook (a prompt hook) | 0 in the session | one background-model call per Edit/Write of an interface file |
+| Interface-rules hook (a prompt hook) | 0 in the session | one background-model call per Edit/Write of a code file |
 | MCP servers (`jovee` only: one per JoVee app) | tool names of each app that is open (tool search, the Claude Code default) | a tool's definition when it is used |
 
 ## Token hygiene
@@ -267,4 +268,4 @@ images. See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 MIT -- see [LICENSE](LICENSE).
 
-- Version: 2.16.0
+- Version: 2.16.1

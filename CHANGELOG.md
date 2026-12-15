@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.16.1]
+
+### Fixed
+
+- `dev` interface-rules hook (issue #75): it fired only on interface
+  files, so a screen rule moved into a Command, query or state field (an
+  `OpenPanel` or `SelectTab` command, a `FormatPercent` query, a
+  `panel_open` or `visible_columns` field) passed. It now runs on code
+  files of every language (`rs`, `go`, `ts`, `js`, `py`, `kt`, `java`,
+  `cs`, `cpp` besides the screen extensions), sorts the file as screen or
+  logic, and denies a screen rule entering a logic file. The `*-gui/` and
+  `*-ui/` directory patterns are gone, so no file is judged twice.
+
+
 ## [2.16.0]
 
 ### Added

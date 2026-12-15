@@ -382,13 +382,16 @@ wrapper works with or without it.
 
 A `PreToolUse` **prompt** hook (`"type": "prompt"`: the background model
 judges the edit and answers `{"ok": ...}`), so it is the one `dev` hook
-that spends tokens and adds a few seconds per call. It runs only on
-`Edit`/`Write` of interface files, filtered by `if` patterns:
-`**/*.slint`, `**/*.tsx`, `**/*.jsx`, `**/*.vue`, `**/*.svelte`,
-`**/*.swift`, `**/*.dart`, `**/*.xaml`, `**/*.qml`, `**/*-gui/**`,
-`**/*-ui/**` (a file matching two patterns is judged twice). A file
-there that is not interface code (a model, a service, a test) passes.
-It denies, with the reason returned to the agent (`continueOnBlock`):
+that spends tokens and adds a few seconds per call. It runs on
+`Edit`/`Write` of code files, filtered by one `if` pattern per extension
+(screens: `slint`, `tsx`, `jsx`, `vue`, `svelte`, `swift`, `dart`, `xaml`,
+`qml`; logic: `rs`, `go`, `ts`, `js`, `py`, `kt`, `java`, `cs`, `cpp`; no
+directory pattern, so no file is judged twice). The model first sorts the
+file: a screen file is checked for rules 1 and 3, a logic file
+(application, domain, service, state, Command, query, adapter) for rule
+2, and a test, a config or code unrelated to screens passes. It DENIES
+the call (the reason goes back to the agent as the tool error,
+`continueOnBlock`):
 
 1. **A business rule in a screen** -- what a value means: a measured
    value turned into a domain value (frequency to note and cents, a
@@ -401,8 +404,9 @@ It denies, with the reason returned to the agent (`continueOnBlock`):
    animation, colour and visual state, an already computed value to
    pixels and back, opening or closing a panel/dialog/tab/search field,
    showing or hiding a column, formatting a computed fraction as a
-   percentage, the timing of a visual cue. Moving one into a command,
-   query or service is a defect too.
+   percentage, the timing of a visual cue. A logic file that gains one
+   (an `OpenPanel` or `SelectTab` command, a `FormatPercent` query, a
+   `panel_open` or `visible_columns` state field) is denied too.
 3. **Work on the UI thread** other than drawing what a worker already
    computed (I/O, decoding, parsing, analysis).
 

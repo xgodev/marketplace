@@ -32,12 +32,13 @@ ui_ifs() { ui_hooks | jq -r '.[].if'; }
 chk '[ "$(ui_hooks | jq length)" -gt 0 ]' "PreToolUse wires the interface-rules prompt hook"
 chk '[ "$(ui_hooks | jq "[.[].prompt] | unique | length")" = "1" ]' "interface-rules handlers share one prompt"
 chk 'ui_hooks | jq -e "all(.[]; .continueOnBlock == true)" >/dev/null' "interface-rules handlers return the reason to the agent (continueOnBlock)"
-for ext in slint tsx jsx vue svelte swift dart xaml qml; do
+for ext in slint tsx jsx vue svelte swift dart xaml qml rs go ts js py kt java cs cpp; do
   chk 'ui_ifs | grep -qx "Edit(\*\*/\*.$ext)" && ui_ifs | grep -qx "Write(\*\*/\*.$ext)"' "interface-rules hook covers Edit and Write of *.$ext"
 done
+chk '! ui_ifs | grep -q "\*\*/\*-"' "no directory pattern (a file matching two patterns is judged twice)"
 chk '[ "$(ui_ifs | grep -c "^Edit(")" = "$(ui_ifs | grep -c "^Write(")" ]' "every interface-rules Edit pattern has its Write twin"
 ui_prompt_has() { ui_hooks | jq -r ".[0].prompt" | grep -qF -- "$1"; }
-chk 'ui_prompt_has "\$ARGUMENTS" && ui_prompt_has "MCP" && ui_prompt_has "stays in the screen" && ui_prompt_has "UI thread"' "interface-rules prompt carries the payload, the decision test and the UI-thread rule"
+chk 'ui_prompt_has "\$ARGUMENTS" && ui_prompt_has "MCP" && ui_prompt_has "stays in the screen" && ui_prompt_has "logic file" && ui_prompt_has "UI thread"' "interface-rules prompt carries the payload, the decision test and the UI-thread rule"
 
 # Antigravity dual-target contracts
 ROOT="$HERE/../.."
