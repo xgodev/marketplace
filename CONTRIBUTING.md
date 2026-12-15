@@ -32,7 +32,7 @@ a ruleset, the contract -- is work in `xgodev/quality-gate`. **Open an issue
 there.** That repo is maintained separately; from here we only file issues and
 consume its published images. What lives HERE is only how the plugin *runs*
 the gate: `plugins/dev/skills/dev/engineering/gate.md` and
-`plugins/dev/hooks/quality-gate/pr-gate.sh`
+`plugins/dev/hooks/quality-gate/pr-gate.sh` and `architecture-gate.sh`
 (both `docker run` the pinned image). See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 ## Repo structure

@@ -24,6 +24,7 @@ chk 'pre_wires "build-lock-guard.sh"' "PreToolUse wires build-lock-guard.sh"
 pre_matcher() { jq -r --arg s "$1" '[.hooks.PreToolUse[] | select(any(.hooks[]; (.command // "") | test($s))) | .matcher][0]' "$J" 2>/dev/null; }
 chk '[ "$(pre_matcher skill-gate.sh)" = "Edit|Write|MultiEdit|Bash" ]' "skill-gate.sh matches Edit|Write|MultiEdit|Bash"
 chk 'pre_wires "pr-gate.sh"' "PreToolUse wires pr-gate.sh"
+chk 'pre_wires "architecture-gate.sh"' "PreToolUse wires architecture-gate.sh"
 chk 'grep -q "CLAUDE_PLUGIN_ROOT" "$J"' "uses CLAUDE_PLUGIN_ROOT path var"
 
 # Interface-rules prompt hook: one prompt, every UI stack, Edit and Write alike

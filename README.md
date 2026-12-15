@@ -32,7 +32,9 @@ Google Antigravity. Install only the ones you use.
     request or an opinion is assessed first (`go` / `needs-clarification` /
     `kill`, the owner decides) before it is designed. Each language leaf
     says how a LAW is written in that language.
-  - **Quality Gate** -- the gate flow plus a PR-gate hook (`gh pr create`
+  - **Quality Gate** -- the gate flow, an architecture hook (every `git
+    commit` runs only the gate's `architecture` check: layers, a framework
+    in the domain, workarounds; no test run) and a PR-gate hook (`gh pr create`
     is gated; `git push` never is). The gate itself lives in
     [`xgodev/quality-gate`](https://github.com/xgodev/quality-gate) and
     ships as per-language Docker images
@@ -238,7 +240,7 @@ plugins/
   dev/                            .claude-plugin/ + .antigravity-plugin/ manifests,
                                   assets/logo.svg, hooks.json (Antigravity bridge),
                                   hooks/ (hooks.json registry, antigravity-adapter.sh,
-                                  quality-gate/pr-gate.sh, dev-rules/, test/),
+                                  quality-gate/{pr,architecture}-gate.sh, dev-rules/, test/),
                                   skills/dev/ (SKILL.md door, engineering/,
                                   golang/boost/, rust/, python/, java/)
   ux-ui/                          manifests + skills/ux-ui/ (catalog + references)
@@ -267,4 +269,4 @@ images. See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 MIT -- see [LICENSE](LICENSE).
 
-- Version: 2.18.0
+- Version: 2.19.0

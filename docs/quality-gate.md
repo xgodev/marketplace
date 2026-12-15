@@ -46,6 +46,15 @@ for when a local gate is too slow to run on every PR and CI already enforces
 it. It is not a bypass (no `QG_BYPASS_REASON`, no audit log, no code touched);
 anything but a literal `false` leaves the gate ON. See `docs/hooks.md`.
 
+## 3. The architecture hook (`plugins/dev/hooks/quality-gate/architecture-gate.sh`)
+
+A PreToolUse hook that runs before every `git commit`: the gate image with
+`--only architecture --changed --base <upstream>`, so a commit that couples
+layers, puts a framework in the domain, or leaves a workaround (a marker, a
+suppression with no reason, a swallowed error, a glob import) is denied with
+each `file:line`. No test run, no coverage. Fails open when docker or the
+image is unavailable. See `docs/hooks.md`.
+
 ## Requirements & overrides
 
 - **`docker`** installed with the daemon running. Both the skill and the hook

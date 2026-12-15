@@ -1,3 +1,25 @@
+# Enforcement hook (architecture check on every commit)
+
+`hooks/quality-gate/architecture-gate.sh` runs on any `Bash` tool call and
+fast-exits for everything except `git commit` (leading tokens of a command
+segment, after env assignments; `cd <dir> &&` and `git -C <dir>` move the
+directory it checks). For a commit it runs ONLY the quality gate's
+`architecture` check -- no build, no test, no coverage:
+
+    docker run [-v "$GIT_COMMON_DIR:$GIT_COMMON_DIR"] -v "$root:/src" -w /src \
+      ghcr.io/xgodev/quality-gate/<lang>:latest --only architecture --changed --base <ref>
+
+- `<lang>` is the project's first detected language (root sentinels, then
+  immediate subdirectories); the check itself is language-independent, so
+  this only picks an image already pulled. No supported language -> allow.
+- `<ref>` is the branch upstream, else `origin/HEAD`: only the files the
+  change touches, and only what it adds over `<ref>`. No base -> every file.
+- Exit `1` (violations) or `2` (tool error) -> **deny**, the reason listing
+  each `file:line: [rule] message`. `0`/`3` -> allow. docker unavailable or
+  image not pulled (`125`/`126`/`127`) -> allow (fail open).
+- No opt-out file and no bypass: the rules belong to the gate
+  (`xgodev/quality-gate`, `docs/architecture/README.md`).
+
 # Enforcement hook (PR quality gate)
 
 The plugin ships an **opt-in** `PreToolUse` hook that blocks `gh pr create`

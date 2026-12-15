@@ -17,12 +17,13 @@ integration with another system.
 
 ## What is checked by a machine and what is reviewed
 
-The quality gate's `architecture` metric (`xgodev/quality-gate`,
+The quality gate's `architecture` check (`xgodev/quality-gate`,
 `docs/architecture/README.md`) fails the change on what a parser can see:
-an inward-pointing import (LAW 20), a framework in the Domain layer, an
-import of another bounded context's domain (LAW 60), a repository
-implementation outside Infrastructure (LAW 63), a dependency cycle. The
-rest of this group is judgment: LAW 71 makes the delivery prove it.
+an outward-pointing import between layers (LAW 20), an inner layer
+importing an outer layer's package, a framework in the Domain layer, a
+technical name (`manager`, `helper`, `processor`) in the Domain (LAW 59).
+The `dev` plugin runs it on every `git commit`. The rest of this group is
+judgment: LAW 71 makes the delivery prove it.
 
 ## LAWs
 

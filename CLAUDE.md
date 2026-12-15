@@ -177,7 +177,9 @@ repos. Read them before changing anything.
   image by root sentinel or `.qg.yaml` in monorepos, runs `docker run` with
   worktree volume support, interprets the JSON, enforces the anti-bypass LAWs)
   and the `hooks/quality-gate/pr-gate.sh` PreToolUse hook (same docker run
-  before `gh pr create` with multi-language and worktree support). Neither
+  before `gh pr create` with multi-language and worktree support), and the
+  `hooks/quality-gate/architecture-gate.sh` PreToolUse hook (`--only
+  architecture --changed` before every `git commit`). None
   embeds any gate logic -- detection, measurement, tamper-resistance, and
   rulesets are all inside the image.
 - **`docker` is a runtime prerequisite.** Both the skill and the hook fail

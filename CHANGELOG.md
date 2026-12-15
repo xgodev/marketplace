@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.19.0]
+
+### Added
+
+- `dev` architecture hook (`hooks/quality-gate/architecture-gate.sh`):
+  every `git commit` runs only the quality gate's `architecture` check
+  (`qg --only architecture --changed --base <upstream>`; no build, no test,
+  no coverage) and is denied, with each `file:line: [rule]`, when the
+  change makes a layer import a layer it must not, puts a framework in the
+  domain, gives a domain type a technical name, or leaves a workaround (a
+  marker, a suppression with no reason, a swallowed error, a glob import).
+  Fails open when docker or the image is unavailable.
+
+### Changed
+
+- `ddd` rules: the machine-checked part lists only what the `architecture`
+  check measures today.
+
 ## [2.18.0]
 
 ### Added
