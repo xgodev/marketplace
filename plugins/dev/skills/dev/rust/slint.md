@@ -203,7 +203,7 @@ Moving a left-column item into Rust (an `open_panel` command, a
 item in the `.slint`. The work behind the right column runs off the UI
 thread (`rules.md`, Quality): the Slint timer only installs what a
 worker published. The `dev` plugin's interface-rules hook reviews every
-`.slint` and `*-gui`/`*-ui` edit against both columns.
+`.slint` and `.rs` edit against both columns.
 
 ## Red flags (first-person; stop and do the rule)
 

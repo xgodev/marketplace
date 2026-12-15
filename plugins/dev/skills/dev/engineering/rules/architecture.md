@@ -185,7 +185,7 @@ Each language leaf says how these are written in that language.
     column, formatting a computed fraction for display, the timing of a
     visual cue. The test: would another door ever need this value? Yes ->
     the core; no -> the screen. The `dev` plugin's interface-rules hook
-    checks every edit to a screen against both. The core has no UI
+    checks every code edit against both. The core has no UI
     framework dependency, and no test of it needs a window.
 34. **Messaging is a contract; the broker fits the delivery need.**
     Publishing is an interface owned by the domain (LAW 22), with one
