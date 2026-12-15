@@ -175,18 +175,8 @@ Each language leaf says how these are written in that language.
     gRPC, CLI, a hardware controller -- so no door can do what another
     cannot. A GUI is a door like the others: a callback turns the user's
     action into an event, dispatches the command and draws the result; no
-    business rule lives in it (what a value means: a measured value turned
-    into a domain value, a decision, a grid snap, validation, filtering or
-    sorting domain data, domain state the core does not hold). A screen
-    rule stays in the screen, and moving one into a command, query or
-    service is the same defect the other way: layout, hover, focus,
-    animation, colour and visual state, an already computed value to
-    pixels and back, opening or closing a panel, dialog or tab, showing a
-    column, formatting a computed fraction for display, the timing of a
-    visual cue. The test: would another door ever need this value? Yes ->
-    the core; no -> the screen. The `dev` plugin's interface-rules hook
-    checks every code edit against both. The core has no UI
-    framework dependency, and no test of it needs a window.
+    business rule lives in it. The core has no UI framework dependency, and
+    no test of it needs a window.
 34. **Messaging is a contract; the broker fits the delivery need.**
     Publishing is an interface owned by the domain (LAW 22), with one
     implementation per broker, the broker picked by config (LAW 25) and a
@@ -213,6 +203,27 @@ Each language leaf says how these are written in that language.
     nothing half-running. Both states are tested (LAW 37). A release flag is
     deleted once its feature is permanent; an operational flag (a kill
     switch) stays.
+58. **User Interface and Domain stay apart (DDD layered architecture).**
+    Evans' four layers: the User Interface layer shows information to the
+    user and interprets the user's actions; the Application layer
+    coordinates a use case and holds no business rule; the Domain layer
+    (entities, value objects, aggregates, domain services) holds every
+    business rule; Infrastructure supports the others. Domain logic --
+    what the business decides: a price, a discount, a tax or a total, a
+    status or an eligibility (an order can be cancelled, an account is
+    overdue), invariants and validation of business data, filtering or
+    sorting by a business criterion, state the business must remember --
+    never lives in the User Interface. Presentation logic -- how it is
+    shown: layout, styling, hover, focus, animation, visual state, which
+    panel, dialog or tab is open, the selected row, the visible columns,
+    formatting an already computed value for display (currency,
+    percentage, date), a value to pixels and back, the timing of a toast
+    -- never lives in the Domain or Application layer (an entity field, a
+    use case, a domain service or a public API). Moving either across the
+    line is the same defect. The test: would another client of the same
+    domain -- another UI, a public API, a batch job, a test with no UI --
+    need it? Yes -> Domain; no -> User Interface. The `dev` plugin's
+    interface-rules hook denies an edit that crosses the line.
 
 ## Excuses and red flags
 

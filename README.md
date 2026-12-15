@@ -55,11 +55,10 @@ Google Antigravity. Install only the ones you use.
     git-flow guard that denies a direct commit or an out-of-flow merge on
     the branches the declared flow protects, an opt-in build-lock guard
     (one build or test at a time per machine, through a shipped lock
-    wrapper), an interface-rules prompt hook that denies, in any code
-    edit (Slint, React, Vue, Svelte, SwiftUI, Flutter, XAML, QML screens
-    and the logic files behind them), a business rule in a screen, a
-    screen rule moved into a command/query/state, and work on the UI
-    thread other than drawing, reminders, and the PR gate
+    wrapper), an interface-rules prompt hook that enforces the DDD
+    layers in any code edit (a business rule in the User Interface, presentation logic
+    in the Domain or Application layer, work on the UI thread other than
+    drawing: denied), reminders, and the PR gate
     (which requires everything committed).
   - **Dependency: [`superpowers`](https://github.com/obra/superpowers)** --
     core skills library by Jesse Vincent (TDD, debugging, collaboration
@@ -268,4 +267,4 @@ images. See [`docs/quality-gate.md`](docs/quality-gate.md).
 
 MIT -- see [LICENSE](LICENSE).
 
-- Version: 2.16.1
+- Version: 2.17.0

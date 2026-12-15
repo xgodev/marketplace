@@ -38,7 +38,7 @@ done
 chk '! ui_ifs | grep -q "\*\*/\*-"' "no directory pattern (a file matching two patterns is judged twice)"
 chk '[ "$(ui_ifs | grep -c "^Edit(")" = "$(ui_ifs | grep -c "^Write(")" ]' "every interface-rules Edit pattern has its Write twin"
 ui_prompt_has() { ui_hooks | jq -r ".[0].prompt" | grep -qF -- "$1"; }
-chk 'ui_prompt_has "\$ARGUMENTS" && ui_prompt_has "MCP" && ui_prompt_has "stays in the screen" && ui_prompt_has "logic file" && ui_prompt_has "UI thread"' "interface-rules prompt carries the payload, the decision test and the UI-thread rule"
+chk 'ui_prompt_has "\$ARGUMENTS" && ui_prompt_has "Domain-Driven Design" && ui_prompt_has "another client of the same domain" && ui_prompt_has "UI thread"' "interface-rules prompt carries the payload, the DDD layers, the decision test and the UI-thread rule"
 
 # Antigravity dual-target contracts
 ROOT="$HERE/../.."
@@ -63,5 +63,9 @@ chk '! jq -e ".dependencies" "$AGY_MANIFEST" >/dev/null 2>&1' ".antigravity-plug
 chk 'LOGO="$(jq -r .logo "$AGY_MANIFEST" 2>/dev/null)" && [ -n "$LOGO" ] && [ -f "$ROOT/$LOGO" ]' ".antigravity-plugin/plugin.json logo exists"
 
 chk '[ -f "$ADAPTER" ] && [ -x "$ADAPTER" ]' "hooks/antigravity-adapter.sh exists and is executable"
+
+for w in MCP MIDI gRPC Command fader cents tuner; do
+  chk '! ui_hooks | jq -r ".[0].prompt" | grep -qw "$w"' "interface-rules prompt uses DDD terms, not one system's ($w)"
+done
 
 exit $fail

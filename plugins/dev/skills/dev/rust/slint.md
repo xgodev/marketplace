@@ -183,27 +183,29 @@ volume-popup := PopupWindow {
 }
 ```
 
-## 8. The `.slint` keeps screen rules; Rust keeps what a value means
+## 8. The `.slint` holds presentation logic; the Domain holds business rules
 
-LAW 33 in Slint terms. The test: would an API, MCP, gRPC, CLI or MIDI
-client ever need this value? No -> it stays in the `.slint`. Yes -> the
-application's command or query computes it, and the Rust glue only
-binds the result to a property.
+LAW 58 in Slint terms. The `.slint` and its Rust glue are the User
+Interface layer: they show what the Application layer returns and pass
+the user's actions to it. The test: would another client of the same
+domain (another UI, a public API, a batch job, a test with no UI) need
+it? No -> it stays in the `.slint`. Yes -> the Domain computes it, and
+the glue only binds the result to a property.
 
-| Stays in the `.slint` | Leaves for the application (command/query) |
+| Stays in the `.slint` (presentation) | Goes to the Domain (business) |
 |---|---|
-| `states [...]`, `animate`, `has-hover`, `has-focus`, colours | frequency -> note and cents, the in-tune decision |
-| `x: value * parent.width` and the drag back to a value | a fader's dB curve, a grid snap |
-| `if show-panel : Panel {}`, the open tab, a visible search field or column | validation, filtering or sorting domain rows |
-| `"\{round(fraction * 100)}%"` of a value already computed | a total or derived figure, domain state the core lacks |
-| a timer that fades a toast | |
+| `states [...]`, `animate`, `has-hover`, `has-focus`, colours | a price, a discount, a total |
+| `x: value * parent.width` and the drag back to a value | a status or an eligibility (can be cancelled, overdue) |
+| `if show-panel : Panel {}`, the open tab, a visible column | validation and invariants of business data |
+| `"\{round(fraction * 100)}%"` of a value already computed | filtering or sorting by a business criterion |
+| a timer that fades a toast | state the business must remember |
 
-Moving a left-column item into Rust (an `open_panel` command, a
-`format_percent` query) is a defect as much as computing a right-column
-item in the `.slint`. The work behind the right column runs off the UI
-thread (`rules.md`, Quality): the Slint timer only installs what a
-worker published. The `dev` plugin's interface-rules hook reviews every
-`.slint` and `.rs` edit against both columns.
+Moving a left-column item into the Domain or Application layer (an
+`open_panel` use case, a `visible_columns` field on an entity) is a
+defect as much as computing a right-column item in the `.slint`. Work
+behind the right column runs off the UI thread (`rules.md`, Quality):
+the Slint timer only installs what a worker published. The `dev`
+plugin's interface-rules hook denies an edit that crosses the line.
 
 ## Red flags (first-person; stop and do the rule)
 
@@ -228,7 +230,7 @@ worker published. The `dev` plugin's interface-rules hook reviews every
   control under test first (rule 6).
 - "The popup's default close policy is fine" -> it closes when the drag
   inside it ends (rule 7).
-- "Opening this panel is logic, it goes in a Rust command" -> a screen
-  rule stays in the `.slint` (rule 8).
-- "The `.slint` can work out the note from the frequency" -> what a
-  value means is the application's query (rule 8).
+- "Opening this panel is logic, it goes in Rust" -> presentation logic
+  stays in the `.slint` (rule 8).
+- "The `.slint` can work out the total / the status" -> a business rule
+  lives in the Domain (rule 8).
