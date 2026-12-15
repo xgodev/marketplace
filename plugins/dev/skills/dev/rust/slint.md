@@ -1,4 +1,4 @@
-# Slint -- accessibility, view state and e2e tests
+# Slint -- accessibility, view state, e2e tests and screen vs business rules
 
 Read with `rules.md` (Rust). Applies to every `.slint` file and to the
 Rust that feeds its properties and models.
@@ -183,6 +183,28 @@ volume-popup := PopupWindow {
 }
 ```
 
+## 8. The `.slint` keeps screen rules; Rust keeps what a value means
+
+LAW 33 in Slint terms. The test: would an API, MCP, gRPC, CLI or MIDI
+client ever need this value? No -> it stays in the `.slint`. Yes -> the
+application's command or query computes it, and the Rust glue only
+binds the result to a property.
+
+| Stays in the `.slint` | Leaves for the application (command/query) |
+|---|---|
+| `states [...]`, `animate`, `has-hover`, `has-focus`, colours | frequency -> note and cents, the in-tune decision |
+| `x: value * parent.width` and the drag back to a value | a fader's dB curve, a grid snap |
+| `if show-panel : Panel {}`, the open tab, a visible search field or column | validation, filtering or sorting domain rows |
+| `"\{round(fraction * 100)}%"` of a value already computed | a total or derived figure, domain state the core lacks |
+| a timer that fades a toast | |
+
+Moving a left-column item into Rust (an `open_panel` command, a
+`format_percent` query) is a defect as much as computing a right-column
+item in the `.slint`. The work behind the right column runs off the UI
+thread (`rules.md`, Quality): the Slint timer only installs what a
+worker published. The `dev` plugin's interface-rules hook reviews every
+`.slint` and `*-gui`/`*-ui` edit against both columns.
+
 ## Red flags (first-person; stop and do the rule)
 
 - "The label is on the component, that is enough" -> on a `none`-role
@@ -206,3 +228,7 @@ volume-popup := PopupWindow {
   control under test first (rule 6).
 - "The popup's default close policy is fine" -> it closes when the drag
   inside it ends (rule 7).
+- "Opening this panel is logic, it goes in a Rust command" -> a screen
+  rule stays in the `.slint` (rule 8).
+- "The `.slint` can work out the note from the frequency" -> what a
+  value means is the application's query (rule 8).

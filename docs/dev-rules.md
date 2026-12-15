@@ -377,3 +377,39 @@ over. The holder exports `DEV_BUILD_LOCK_HELD=1`, so a script it runs can
 call the wrapper again without waiting on itself. The exit code is the
 command's own. Default: OFF. The kill switches turn the guard off; the
 wrapper works with or without it.
+
+### interface-rules hook (on by default, Claude Code only)
+
+A `PreToolUse` **prompt** hook (`"type": "prompt"`: the background model
+judges the edit and answers `{"ok": ...}`), so it is the one `dev` hook
+that spends tokens and adds a few seconds per call. It runs only on
+`Edit`/`Write` of interface files, filtered by `if` patterns:
+`**/*.slint`, `**/*.tsx`, `**/*.jsx`, `**/*.vue`, `**/*.svelte`,
+`**/*.swift`, `**/*.dart`, `**/*.xaml`, `**/*.qml`, `**/*-gui/**`,
+`**/*-ui/**` (a file matching two patterns is judged twice). A file
+there that is not interface code (a model, a service, a test) passes.
+It denies, with the reason returned to the agent (`continueOnBlock`):
+
+1. **A business rule in a screen** -- what a value means: a measured
+   value turned into a domain value (frequency to note and cents, a
+   fader's dB curve), a decision (in tune, over a limit, valid),
+   a grid snap, validation, filtering/sorting/grouping domain data, a
+   derived domain figure, domain state the application does not hold. It
+   belongs in the application/domain command or query, so every door
+   (API, MCP, gRPC, CLI, MIDI) reads and changes the same value.
+2. **A screen rule taken out of the screen** -- layout, hover, focus,
+   animation, colour and visual state, an already computed value to
+   pixels and back, opening or closing a panel/dialog/tab/search field,
+   showing or hiding a column, formatting a computed fraction as a
+   percentage, the timing of a visual cue. Moving one into a command,
+   query or service is a defect too.
+3. **Work on the UI thread** other than drawing what a worker already
+   computed (I/O, decoding, parsing, analysis).
+
+Decision test in its prompt: would an API, MCP, gRPC, CLI or MIDI client
+ever need this value? No -> it stays in the screen. The rules are LAW 33
+and the Quality responsiveness rule; `rust/slint.md` rule 8 has the
+Slint shape. A prompt hook cannot read `.dev-rules.json` or the
+environment, so the kill switches do not reach it; turn it off with
+`disableAllHooks` or by disabling the `dev` plugin. The Antigravity
+adapter runs command hooks only, so Antigravity does not run it.

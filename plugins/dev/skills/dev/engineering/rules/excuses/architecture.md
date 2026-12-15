@@ -28,6 +28,7 @@ one of these, you are about to violate a rule. Stop.
 | "Run REST, gRPC and MCP in the same process, always on" | A protocol nobody can switch off is a fixed deployment shape. Each adapter is enabled by config (LAW 33, LAW 25). |
 | "Validating the token / retrying in code is safer than trusting the mesh" | Two layers doing the same job disagree on the edge cases and double the retries (LAW 19). Configure it on the platform; code only what the platform cannot do. |
 | "It's just a button, the callback can change the state directly" | Then the other doors cannot do it, and the rule lives where no test reaches without a window. The callback dispatches the command every door shares (LAW 33). |
+| "Opening this panel / formatting this percentage is logic, so it goes in a command" | Logic is not the test; another door needing the value is. No API, MCP or CLI client ever asks whether a panel is open, so it stays in the screen; moving it out is the defect the other way round (LAW 33). |
 | "This device always runs at 48 kHz / this model needs a special case" | The device negotiates the value and the host reports the names; a hardcoded value or a name match breaks on the next device (LAW 21). The specific device belongs in test data. |
 
 ## Red Flags -- STOP
@@ -75,5 +76,7 @@ First-person thoughts that mean you are mid-violation. Each maps to the rule it 
   -> LAW 21 (names and values come from the device at runtime).
 - "The GUI can do this one, the other doors later" -> LAW 33 (one command
   for every door).
+- "I'll move this hover / panel / column toggle into the core to keep the
+  screen pure" -> LAW 33 (a screen rule stays in the screen).
 - "The domain can just call this driver/HTTP/env directly" / "clean
   architecture is over-engineering for this size" -> LAW 20.
