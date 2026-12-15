@@ -175,8 +175,18 @@ Each language leaf says how these are written in that language.
     gRPC, CLI, a hardware controller -- so no door can do what another
     cannot. A GUI is a door like the others: a callback turns the user's
     action into an event, dispatches the command and draws the result; no
-    business rule lives in it. The core has no UI framework dependency, and
-    no test of it needs a window.
+    business rule lives in it (what a value means: a measured value turned
+    into a domain value, a decision, a grid snap, validation, filtering or
+    sorting domain data, domain state the core does not hold). A screen
+    rule stays in the screen, and moving one into a command, query or
+    service is the same defect the other way: layout, hover, focus,
+    animation, colour and visual state, an already computed value to
+    pixels and back, opening or closing a panel, dialog or tab, showing a
+    column, formatting a computed fraction for display, the timing of a
+    visual cue. The test: would another door ever need this value? Yes ->
+    the core; no -> the screen. The `dev` plugin's interface-rules hook
+    checks every edit to a screen against both. The core has no UI
+    framework dependency, and no test of it needs a window.
 34. **Messaging is a contract; the broker fits the delivery need.**
     Publishing is an interface owned by the domain (LAW 22), with one
     implementation per broker, the broker picked by config (LAW 25) and a

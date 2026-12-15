@@ -240,6 +240,11 @@ repos. Read them before changing anything.
   pushes and runs the project's `"solver_setup"`. `build-locked.sh` and
   `solver-setup.sh` are the scripts a user runs by hand; keep their usage
   and the deny messages that name them in step.
+- The interface-rules hook is the one `"type": "prompt"` hook: its prompt
+  and `if` patterns live in `hooks.json` only (no script), the Antigravity
+  adapter skips it (it runs `command` hooks), and `hooks_json_test.sh`
+  pins its coverage. Keep its prompt, LAW 33, `rust/slint.md` rule 8 and
+  `docs/dev-rules.md` saying the same thing.
 - Hook changes require running `plugins/dev/hooks/test/*.sh` (all green) before commit.
 
 ### dev skill leaves (`plugins/dev/skills/dev/`)

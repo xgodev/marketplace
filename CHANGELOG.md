@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.16.0]
+
+### Added
+
+- `dev` interface-rules hook (issue #75): a `PreToolUse` prompt hook on
+  `Edit`/`Write` of interface files (`*.slint`, `*.tsx`, `*.jsx`, `*.vue`,
+  `*.svelte`, `*.swift`, `*.dart`, `*.xaml`, `*.qml`, `*-gui/`, `*-ui/`)
+  that denies a business rule in a screen, a screen rule moved out of the
+  screen, and work on the UI thread other than drawing. Decision test:
+  would an API, MCP, gRPC, CLI or MIDI client ever need this value? No ->
+  it stays in the screen. Claude Code only (the Antigravity adapter runs
+  command hooks); documented in `docs/dev-rules.md`.
+- LAW 33 names both halves: what a value means leaves the screen, a screen
+  rule (layout, hover, visual state, value <-> pixel, opening a panel,
+  showing a column, display formatting, cue timing) stays in it; new
+  rationalization and red flag in `excuses/architecture.md`.
+- `rust/slint.md` rule 8: what stays in the `.slint` and what goes to a
+  command/query, with two red flags; the door's Slint row routes it.
+
+
 ## [2.15.4]
 
 ### Added

@@ -137,7 +137,8 @@ LAW numbers are global; the language leaves cite them.
 - LAW 31 -- The language fits the problem; propose it with its reason.
 - LAW 32 -- Persistence fits the access pattern; propose the store.
 - LAW 33 -- Many doors: one service, a thin adapter per protocol; every
-  state change is one command shared by all doors, the GUI included.
+  state change is one command shared by all doors, the GUI included; what
+  a value means leaves the screen, what only the screen needs stays.
 - LAW 34 -- Messaging is a contract; propose the broker.
 - LAW 35 -- Observable by default: traces, metrics, APM, logs everywhere.
 - LAW 36 -- Everything behind a feature flag.
